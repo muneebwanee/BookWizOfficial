@@ -177,3 +177,5 @@ If BookWiz earns a place on your desk, your support helps me keep building it. A
 ### Give your pages a voice
 
 An optional [local Voice studio](docs/VOICE_STUDIO.md) uses Kyutai Pocket TTS for English previews, WAV narration, MP3 episodes and themed MP4 caption films, with quiet original backgrounds. Open **Listen → Voice studio · podcast & video** to export chapter text. Python/Pocket TTS are optional computer dependencies; MP3/video also require FFmpeg. Dessa and Moshi demos are linked separately, with their actual availability explained.
+
+For browser uploads, follow [the update checklist](docs/UPLOAD_UPDATE.md). It includes direct editor links for the two release workflows and explains how visible templates restore the hidden agent manifests.

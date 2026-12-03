@@ -112,3 +112,9 @@ What is new in the writing room.
 - Prepare a fresh version above the existing immutable tags; retain published downloads until every replacement package is verified.
 - Restore the truncated agent project CLI and character template, and synchronize desktop icons with the generated brand manifest.
 - Update compatible build dependencies; retain the upstream node-gyp tar version required by its streaming extraction API.
+
+## Complete upload and agent update
+
+- Recover hidden native plugin manifests from visible templates before shared version preparation.
+- Include visible copies and direct editor instructions for the two GitHub release workflows; detect stale workflow copies early.
+- Add portable voice-production guidance to the agent bundle and verify every CLI command/export after its source bundle is removed.

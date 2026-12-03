@@ -1,6 +1,6 @@
 {
   "name": "bookwiz",
-  "version": "1.0.38",
+  "version": "1.0.39",
   "private": true,
   "type": "module",
   "author": "muneebwanee",
@@ -25,7 +25,9 @@
     "build:effects": "node tools/build-effects.mjs",
     "package:agent": "python3 tools/package-agent-skill.py",
     "check:agent": "python3 tests/agent-skill.test.py",
-    "voice:studio": "python3 tools/voice-studio.py"
+    "voice:studio": "python3 tools/voice-studio.py",
+    "sync:agents": "python3 tools/sync-agent-manifests.py",
+    "check:agent-manifests": "python3 tools/sync-agent-manifests.py --check"
   },
   "dependencies": {
     "fflate": "^0.8.2",
