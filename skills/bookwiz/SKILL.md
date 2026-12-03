@@ -5,7 +5,7 @@ license: BWNCL-1.0 for code; CC-BY-4.0 for first-party documentation
 compatibility: Any Agent Skills host with local files. Optional tools require Python 3.10 or newer, standard library only. Model, browser, image and native-device tools depend on the host.
 metadata:
   author: muneebwanee
-  version: "1.0.34"
+  version: "1.0.39"
   homepage: https://github.com/muneebwanee/BookWizOfficial
 ---
 
@@ -73,3 +73,5 @@ Lead with the artifact or the strongest finding. Identify drafts as drafts. For 
 This bundle runs without the BookWiz application repository or an npm install. Install it using [the compatibility guide](references/compatibility.md). Plugin manifests offer discovery; they do not create new model, browser or device tools.
 
 BookWiz software and helper scripts are BWNCL 1.0; first-party skill documentation and templates are CC BY 4.0. Retain [LICENSE](LICENSE) and the included license texts. The writer retains rights to their books and may publish or sell their original output. Software distribution and commercial hosting remain subject to the BookWiz license.
+
+For optional narration, audio episodes and caption films, read [the voice workflow](references/voice.md). Keep a faithful manuscript separate from any adapted episode script.

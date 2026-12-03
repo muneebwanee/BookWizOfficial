@@ -13,7 +13,7 @@ python3 install.py --agent codex --scope project --project /path/to/project
 
 Replace `codex` with `claude-code`, `opencode`, `hermes`, `antigravity` or `generic` as needed. Generic hosts need `--destination /path/to/skills/bookwiz`. Restart or reload the host after installation. The installer preserves existing work and changes no agent settings.
 
-[Compatibility and plugin paths](references/compatibility.md) · [Skill](SKILL.md) · [CLI](references/cli.md)
+[Compatibility and plugin paths](references/compatibility.md) · [Skill](SKILL.md) · [CLI](references/cli.md) · [Reading and narration](references/voice.md)
 
 ## Try it
 
