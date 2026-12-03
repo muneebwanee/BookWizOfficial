@@ -104,3 +104,11 @@ What is new in the writing room.
 - Include quiet original ambient tones, rain-like texture and downloadable passage-timed captions.
 - Keep manuscripts unchanged; document computer setup and distinguish Dessa/Moshi conversation demos from available text narration.
 - Repair the uploaded effects catalog export that prevented the app from loading.
+
+## Release consistency repair
+
+- Commit app, skill, plugin and marketplace versions together before dispatching builds.
+- Restore the missing native plugin manifests and reject incomplete version updates in source checks.
+- Prepare a fresh version above the existing immutable tags; retain published downloads until every replacement package is verified.
+- Restore the truncated agent project CLI and character template, and synchronize desktop icons with the generated brand manifest.
+- Update compatible build dependencies; retain the upstream node-gyp tar version required by its streaming extraction API.

@@ -1,6 +1,6 @@
 {
   "name": "bookwiz",
-  "version": "1.0.32",
+  "version": "1.0.34",
   "private": true,
   "type": "module",
   "author": "muneebwanee",
@@ -45,6 +45,12 @@
     "url": "https://github.com/muneebwanee/BookWizOfficial.git"
   },
   "overrides": {
-    "minimatch@>=7.0.0 <11.0.1": "11.0.1"
+    "minimatch@>=7.0.0 <11.0.8": "11.0.8",
+    "app-builder-lib": {
+      "tar": "8.0.2",
+      "node-gyp": {
+        "tar": "7.5.24"
+      }
+    }
   }
 }
