@@ -15,5 +15,11 @@ const match=shell.match(/const ASSETS=(\[[\s\S]*?\]);/);
 if(!match)throw Error('The offline asset manifest could not be read.');
 const assets=JSON.parse(match[1].replace(/'/g,'"'));
 for(const name of assets){if(name==='./')continue;await access(path.join('dist',name));}
+// Visible workflow copies make browser uploads auditable without hidden folders.
+for(const name of ['source-checks.yml','sync-source-archives.yml']){
+ let expected,actual;
+ try{[expected,actual]=await Promise.all([readFile('packaging/github/'+name,'utf8'),readFile('.github/workflows/'+name,'utf8')]);}catch(error){if(error.code==='ENOENT')continue;throw error;}
+ if(expected.replace(/\r\n/g,'\n')!==actual.replace(/\r\n/g,'\n'))throw Error(`GitHub workflow ${name} is out of date. Copy packaging/github/${name} into .github/workflows/${name}. See docs/UPLOAD_UPDATE.md for the direct GitHub editor links.`);
+}
 await access('dist/index.html');
 console.log(`${files.length} source modules and ${assets.length} offline assets checked.`);

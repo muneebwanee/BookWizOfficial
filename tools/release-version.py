@@ -52,8 +52,18 @@ def fingerprint(root=ROOT):
 def write_json(path,value):path.write_text(json.dumps(value,indent=2)+'\n')
 
 
+def agent_manifests(root,check_only=False):
+    root=Path(root)
+    if not (root/'packaging/agent-plugins').is_dir():return
+    source=Path(__file__).with_name('sync-agent-manifests.py')
+    spec=importlib.util.spec_from_file_location('release_agent_manifests',source)
+    manifests=importlib.util.module_from_spec(spec);spec.loader.exec_module(manifests)
+    missing=manifests.ensure(root,check=check_only)
+    if check_only and missing:raise ValueError('Missing generated agent manifests: '+', '.join(missing)+'. Run npm run sync:agents.')
+
+
 def prepare(root=ROOT):
-    root=Path(root);package=json.loads((root/'package.json').read_text());current=package['version'];parts(current)
+    root=Path(root);agent_manifests(root);package=json.loads((root/'package.json').read_text());current=package['version'];parts(current)
     state=json.loads((root/STATE).read_text())if(root/STATE).exists()else None
     source=fingerprint(root);changed=not state or state.get('fingerprint')!=source or state.get('version')!=current
     if changed:
@@ -97,7 +107,7 @@ def prepare(root=ROOT):
 
 
 def check(root=ROOT):
-    root=Path(root);state=json.loads((root/STATE).read_text());version=state['version'];parts(version)
+    root=Path(root);agent_manifests(root,check_only=True);state=json.loads((root/STATE).read_text());version=state['version'];parts(version)
     for name in ['package.json','package-lock.json','native/desktop/runtime/package.json']:
         p=root/name
         if not p.exists():continue
