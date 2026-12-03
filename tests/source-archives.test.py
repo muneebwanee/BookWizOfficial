@@ -35,6 +35,28 @@ def fixture(root):
         host=root/'native'/native/'host.txt';host.parent.mkdir(parents=True,exist_ok=True);host.write_text(native)
 
 
+def release_fixture(root):
+    fixture(root)
+    for name in ['tools/sync-source-archives.py','tools/package-platform-kits.py','tools/release-version.py','scripts/check_docs.py']:
+        dest=root/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/name,dest)
+    (root/'native/apple/project.yml').write_text('MARKETING_VERSION: "1.0.0"\nCURRENT_PROJECT_VERSION: 14\n')
+    (root/'native/desktop/runtime').mkdir();(root/'native/desktop/runtime/package.json').write_text(json.dumps({'name':'bookwiz-desktop','version':'1.0.0'}))
+    for name in ['plugin.json','.claude-plugin/plugin.json','.codex-plugin/plugin.json','.antigravity-plugin/plugin.json']:
+        path=root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps({'name':'bookwiz','version':'1.0.0'}))
+    (root/'.claude-plugin/marketplace.json').write_text(json.dumps({'plugins':[{'name':'bookwiz','version':'1.0.0'}]}))
+    skill=root/'skills/bookwiz/SKILL.md';skill.parent.mkdir(parents=True);skill.write_text('---\nmetadata:\n  version: "1.0.0"\n---\nBookWiz fixture.\n')
+
+
+def workflow_script(workflow,step):
+    # Keep these tests runnable before CI installs any YAML dependencies.
+    lines=(ROOT/'.github/workflows'/workflow).read_text().splitlines();start=next(i for i,line in enumerate(lines)if 'name: '+step in line)
+    run_line=next(i for i in range(start,len(lines))if lines[i].strip()=='run: |');indent=len(lines[run_line])-len(lines[run_line].lstrip())+2;body=[]
+    for line in lines[run_line+1:]:
+        if line.strip()and not line.startswith(' '*indent):break
+        body.append(line[indent:])
+    return textwrap.dedent('\n'.join(body))
+
+
 class SourceArchives(unittest.TestCase):
     def test_all_eight_archives_and_metadata_are_current_then_second_run_does_nothing(self):
         with tempfile.TemporaryDirectory()as temp:
@@ -99,10 +121,7 @@ class SourceArchives(unittest.TestCase):
         with tempfile.TemporaryDirectory()as temp:
             folder=Path(temp);remote=folder/'remote.git';local=folder/'runner';other=folder/'writer'
             def run(*args,cwd=None,env=None):return subprocess.run([git,*args],cwd=cwd,env=env,check=True,capture_output=True,text=True)
-            run('init','--bare','--initial-branch=master',str(remote));run('clone',str(remote),str(local));fixture(local)
-            for name in ['tools/sync-source-archives.py','tools/package-platform-kits.py','tools/release-version.py','scripts/check_docs.py']:
-                dest=local/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/name,dest)
-            (local/'native/apple/project.yml').write_text('MARKETING_VERSION: \"1.0.0\"\nCURRENT_PROJECT_VERSION: 14\n');(local/'native/desktop/runtime').mkdir();(local/'native/desktop/runtime/package.json').write_text(json.dumps({'name':'bookwiz-desktop','version':'1.0.0'}))
+            run('init','--bare','--initial-branch=master',str(remote));run('clone',str(remote),str(local));release_fixture(local)
             run('config','user.name','Fixture',cwd=local);run('config','user.email','fixture@example.test',cwd=local)
             sync.sync(local);run('add','.',cwd=local);run('commit','-m','initial',cwd=local);run('push','origin','master',cwd=local)
             run('clone',str(remote),str(other));run('config','user.name','Writer',cwd=other);run('config','user.email','writer@example.test',cwd=other)
@@ -114,18 +133,59 @@ class SourceArchives(unittest.TestCase):
             run('add','native/android/host.txt',cwd=other);run('commit','-m','concurrent source',cwd=other)
             wrappers=folder/'bin';wrappers.mkdir();marker=folder/'pushed';wrapper=wrappers/'git'
             wrapper.write_text('#!/bin/bash\nset -e\nif [[ "$1" == push && ! -e "$BOOKWIZ_TEST_MARKER" ]]; then\n touch "$BOOKWIZ_TEST_MARKER"\n "$BOOKWIZ_TEST_GIT" -C "$BOOKWIZ_TEST_WRITER" pull --no-rebase --no-edit origin master >/dev/null 2>&1\n "$BOOKWIZ_TEST_GIT" -C "$BOOKWIZ_TEST_WRITER" push origin master >/dev/null 2>&1\n exit 1\nfi\nexec "$BOOKWIZ_TEST_GIT" "$@"\n');wrapper.chmod(0o755)
-            lines=(ROOT/'.github/workflows/sync-source-archives.yml').read_text().splitlines();start=next(i for i,l in enumerate(lines)if 'name: Refresh and commit only generated source downloads'in l)
-            run_line=next(i for i in range(start,len(lines))if lines[i].strip()=='run: |');indent=len(lines[run_line])-len(lines[run_line].lstrip())+2;body=[]
-            for line in lines[run_line+1:]:
-                if line.strip()and not line.startswith(' '*indent):break
-                body.append(line[indent:])
-            body='\n'.join(body)
+            body=workflow_script('sync-source-archives.yml','Refresh and commit only generated source downloads')
 
             env={**os.environ,'PATH':str(wrappers)+os.pathsep+os.environ['PATH'],'BOOKWIZ_BRANCH':'master','BOOKWIZ_PREPARE_RELEASE':'true','GITHUB_OUTPUT':str(folder/'outputs'),'BOOKWIZ_TEST_MARKER':str(marker),'BOOKWIZ_TEST_GIT':git,'BOOKWIZ_TEST_WRITER':str(other)}
             subprocess.run(['bash','-c',textwrap.dedent(body)],cwd=local,env=env,check=True,capture_output=True,text=True)
             self.assertTrue(marker.exists());self.assertEqual((local/'native/android/host.txt').read_text(),'concurrent writer edit');self.assertEqual((local/'dist/app.js').read_text(),'export const edition="runner source";')
             self.assertEqual(sync.sync(local,check=True),[]);self.assertEqual(json.loads((local/'package.json').read_text())['version'],'1.0.1');self.assertIn('commit=',(folder/'outputs').read_text())
             self.assertEqual(run('rev-parse','HEAD',cwd=local).stdout,run('rev-parse','refs/heads/master',cwd=remote).stdout)
+            self.assertEqual(run('status','--porcelain','--untracked-files=no',cwd=local).stdout,'')
+            # Inspect a fresh consumer checkout; the runner's unstaged prepared
+            # manifests must not be able to hide an incomplete generated commit.
+            consumer=folder/'consumer';run('clone',str(remote),str(consumer))
+            subprocess.run(['python3','tools/release-version.py','--check'],cwd=consumer,check=True,capture_output=True,text=True)
+            self.assertEqual(sync.sync(consumer,check=True),[])
+            for name in ['plugin.json','.claude-plugin/plugin.json','.codex-plugin/plugin.json','.antigravity-plugin/plugin.json']:
+                self.assertEqual(json.loads((consumer/name).read_text())['version'],'1.0.1')
+            self.assertEqual(json.loads((consumer/'.claude-plugin/marketplace.json').read_text())['plugins'][0]['version'],'1.0.1')
+            self.assertIn('  version: "1.0.1"',(consumer/'skills/bookwiz/SKILL.md').read_text())
+
+    def test_ci_rejects_an_unstaged_generated_version_before_pushing(self):
+        git=shutil.which('git')
+        with tempfile.TemporaryDirectory()as temp:
+            folder=Path(temp);remote=folder/'remote.git';local=folder/'runner'
+            def run(*args,cwd=None):return subprocess.run([git,*args],cwd=cwd,check=True,capture_output=True,text=True)
+            run('init','--bare','--initial-branch=master',str(remote));run('clone',str(remote),str(local));release_fixture(local)
+            run('config','user.name','Fixture',cwd=local);run('config','user.email','fixture@example.test',cwd=local)
+            sync.sync(local);run('add','.',cwd=local);run('commit','-m','initial',cwd=local);run('push','origin','master',cwd=local)
+            before=run('rev-parse','HEAD',cwd=local).stdout
+            wrappers=folder/'bin';wrappers.mkdir();wrapper=wrappers/'git'
+            # Model the original omission while exercising the actual staging,
+            # commit, validation and push sequence from the checked-in workflow.
+            wrapper.write_text('#!/bin/bash\nif [[ "$1" == add && "$3" == plugin.json ]]; then exit 0; fi\nexec "$BOOKWIZ_TEST_GIT" "$@"\n');wrapper.chmod(0o755)
+            env={**os.environ,'PATH':str(wrappers)+os.pathsep+os.environ['PATH'],'BOOKWIZ_BRANCH':'master','BOOKWIZ_PREPARE_RELEASE':'true','GITHUB_OUTPUT':str(folder/'outputs'),'BOOKWIZ_TEST_GIT':git}
+            result=subprocess.run(['bash','-c',workflow_script('sync-source-archives.yml','Refresh and commit only generated source downloads')],cwd=local,env=env,capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0);self.assertIn('plugin.json',result.stdout)
+            self.assertEqual(run('rev-parse','refs/heads/master',cwd=remote).stdout,before)
+            self.assertFalse((folder/'outputs').exists())
+
+    def test_source_checks_allow_pending_refresh_but_reject_inconsistent_release_metadata(self):
+        body=workflow_script('source-checks.yml','Check shared release metadata')
+        with tempfile.TemporaryDirectory()as temp:
+            root=Path(temp);release_fixture(root)
+            subprocess.run(['python3','tools/release-version.py','--prepare'],cwd=root,check=True,capture_output=True,text=True)
+            sync.sync(root);before={name:(root/name).read_bytes()for name in ['release-state.json','package.json','source-web.zip']}
+            (root/'dist/app.js').write_text('export const edition="pending source refresh";')
+            result=subprocess.run(['bash','-c',body],cwd=root,capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr);self.assertIn('await the central version preparation',result.stdout)
+            self.assertEqual(before,{name:(root/name).read_bytes()for name in before})
+            for name in ['plugin.json','.codex-plugin/plugin.json','.claude-plugin/marketplace.json','skills/bookwiz/SKILL.md']:
+                with self.subTest(metadata=name):
+                    path=root/name;original=path.read_text();path.write_text(original.replace('1.0.1','0.1.0'))
+                    result=subprocess.run(['bash','-c',body],cwd=root,capture_output=True,text=True)
+                    self.assertNotEqual(result.returncode,0);self.assertIn('version',result.stderr.lower())
+                    path.write_text(original)
 
 
 if __name__=='__main__':unittest.main()
