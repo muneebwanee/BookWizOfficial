@@ -21,7 +21,7 @@ npm test
 python3 -m http.server 4173 --directory dist --bind 127.0.0.1
 ```
 
-Open **http://localhost:4173**. Browser modules need HTTP rather than a local-file URL. This address has its own local library.
+Open **http://127.0.0.1:4173/**. Browser modules need HTTP rather than a local-file URL. Keep using the same address: localhost, 127.0.0.1 and different ports have separate browser libraries.
 
 For an isolated, interactive tour with device sizes, real app pages, palettes, branding and motion, run `npm run preview` and open **http://127.0.0.1:4188/preview.html**. The [preview guide](PREVIEW_STUDIO.md) explains its sample-only storage and controls. `npm run build:brand` and `npm run build:effects` regenerate the bundled visual assets. `npm run package:agent` builds the [portable agent bundle](AGENT_SKILL.md).
 
@@ -41,11 +41,11 @@ node tools/prepare-native.mjs --target desktop
 
 The Windows target deliberately omits `${arch}` from the installer filename and combines x64/ARM64 in one NSIS installer. The Mac target merges Intel/Apple Silicon applications into one universal DMG. `release/` contains the resulting packages. The desktop application uses bundled web assets and Electron/Node built-ins; build-only npm modules are excluded from its ASAR. The package check rejects accidental dependencies before the universal Mac merge.
 
-The lockfile pins the desktop packager's two affected `minimatch` dependencies to 11.0.1 through scoped npm overrides, addressing GHSA-g3hv-75wg-m249. Keep these overrides when refreshing dependencies until the packager adopts the patched version. Older matcher dependencies used by other build tools retain their compatible versions.
+The lockfile uses patched `cross-spawn` 7.1.2 and `minimatch` 11.0.8, with `tar` 8.0.2 for the desktop packager's file-based archive extraction. The nested `node-gyp` build tool retains `tar` 7.5.24 because it requires the older writable-stream extraction API; forcing tar 8 into that path breaks native header extraction. The production dependency audit is clean. The full developer audit still reports two high entries from the upstream node-gyp/tar path. These build dependencies are excluded from the desktop runtime; keep the compatibility exception until the upstream API is updated, and check archive extraction and packaging when refreshing dependencies.
 
 ## Android
 
-Use **JDK 21** with `JAVA_HOME` set to its installation.
+Use Linux, WSL2 or the GitHub Ubuntu runner: the Android setup script downloads Linux tools. Configure **JDK 21** with `JAVA_HOME` set to its installation.
 
 ```sh
 python3 tools/setup-android.py
@@ -88,6 +88,8 @@ Each full-repository platform workflow has a **Queue current downloads** job aft
 Once all eight platform artifacts are ready, **Publish current downloads** verifies and publishes one version page. Only after that succeeds does it remove older generated release pages and duplicate editions. Git commits and source tags remain. Platform jobs upload artifacts instead of creating separate public releases. The collector uses Actions read access and the publisher uses Contents write access. A standalone ZIP-only build produces a downloadable Actions artifact; publication of the combined official release requires the full repository.
 
 ## Checks and source archives
+
+The optional Python packaging checks require PyYAML 6. Run them in a Python virtual environment with `python3 -m pip install 'PyYAML>=6.0.2,<7'` before the commands below. The portable agent CLI itself uses only the Python standard library.
 
 ```sh
 python3 scripts/check_docs.py

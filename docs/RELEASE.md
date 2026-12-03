@@ -67,3 +67,9 @@ Current desktop packaging is unsigned; macOS packaging is not notarized. Operati
 BookWiz by **muneebwanee** · [Back to the project](https://github.com/muneebwanee/BookWizOfficial)
 
 </div>
+
+## Browser-upload recovery
+
+The four native plugin manifests are generated from visible files under `packaging/agent-plugins/`. `npm run sync:agents` restores missing files, preserving valid existing custom fields. Central version preparation runs this before fingerprinting, then versions and commits every manifest with the app and skill. The source checks job also restores missing generated manifests in its temporary checkout.
+
+Workflow files themselves need to be updated at their real `.github/workflows/` paths. Visible copies under `packaging/github/` support upload review; they do not activate workflows by themselves. Follow [the upload guide](UPLOAD_UPDATE.md). Source checks reject conflicting workflow copies with an explicit repair path. Do not copy old version metadata over a newer prepared release.

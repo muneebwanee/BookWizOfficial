@@ -31,4 +31,4 @@ As checked on 2 December 2026, [Block’s official Dessa page](https://block.xyz
 
 ## Verification
 
-`python3 tests/voice-studio.test.py` checks text preservation and bounds, subtitle escaping/timing and real WAV/MP3/MP4 rendering with a deterministic test narrator. This exercises the production/export pipeline without downloading model weights; it does not measure neural voice quality. A real Pocket TTS installation is needed for listening tests on your machine.
+`python3 tests/voice-studio.test.py` checks text preservation and bounds, subtitle escaping/timing and real WAV/MP3/MP4 rendering with a deterministic test narrator. On 3 December 2026, Pocket TTS 4.0.1 with CPU PyTorch 2.10.0 also generated successive Alba narration samples and a complete captioned H.264/AAC MP4 using cached model assets offline; FFmpeg decoded the result successfully. These checks verify inference and file production, not pronunciation or subjective voice quality. Preview your own passages and names before a long production.
