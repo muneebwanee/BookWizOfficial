@@ -97,3 +97,10 @@ What is new in the writing room.
 [Contribute](CONTRIBUTING.md) · [Support BookWiz](SUPPORT.md) · [License](LICENSE)
 
 </div>
+
+## Voice studio update
+
+- Add an optional local Kyutai Pocket TTS studio with chapter previews, WAV narration, MP3 episodes and three MP4 caption themes.
+- Include quiet original ambient tones, rain-like texture and downloadable passage-timed captions.
+- Keep manuscripts unchanged; document computer setup and distinguish Dessa/Moshi conversation demos from available text narration.
+- Repair the uploaded effects catalog export that prevented the app from loading.
