@@ -5,51 +5,51 @@
   "archives": {
     "android": {
       "archive": "source-android.zip",
-      "sha256": "e5fc9b62bf289a4e7b9df84f8796249fa5a801810dab9db7116408e8b13b01e2",
+      "sha256": "fec645f2d327c2f4158f2096e15fd44f8ffe528a149bfcf08972f08203694123",
       "files": 715,
-      "version": "1.0.35"
+      "version": "1.0.36"
     },
     "ios": {
       "archive": "source-ios.zip",
-      "sha256": "e940b1b677532deea7a9fc76a59eef4579d33bc658ed4dbfb9f724af4bdf3a0f",
+      "sha256": "287c1b23afa070603808924950afb18e1abdc4bc75d58554bc0e06f8431ad69a",
       "files": 709,
-      "version": "1.0.35"
+      "version": "1.0.36"
     },
     "watchos": {
       "archive": "source-watchos.zip",
-      "sha256": "91cb2ec67b48ed9f02feab6cb12823dd4c8c71f07573799743d311da10af8408",
+      "sha256": "063c758a3d4be4d9db1bbc1a6f1b2ee94a2688f82668e202964a5f5982d932c6",
       "files": 709,
-      "version": "1.0.35"
+      "version": "1.0.36"
     },
     "tvos": {
       "archive": "source-tvos.zip",
-      "sha256": "0c7646de6bf7caa7f680fea82624fd6c25e0e295412d7e127bd6e7651fae5e4e",
+      "sha256": "cb5c062eb9d617ce3ab2c318daa0f3717b30d3e57f8bb5f0152e977c4220e2e9",
       "files": 709,
-      "version": "1.0.35"
+      "version": "1.0.36"
     },
     "windows": {
       "archive": "source-windows.zip",
-      "sha256": "42afdd9d413b476275574f0c876f5eb8390e30252a6b693dd26558797c27c95f",
+      "sha256": "7a21242cec2a3b1d775e62b559adbf30b9c2d14969962ffb37c56ad62c2a244a",
       "files": 671,
-      "version": "1.0.35"
+      "version": "1.0.36"
     },
     "macos": {
       "archive": "source-macos.zip",
-      "sha256": "85dd521bc191c95d6848cb4d529d0bb7047fc8d66a4c3b20bbc0c6025216fc9f",
+      "sha256": "7d2a2f2bd710f613ea9c11368908efb8635efe5dc809864d287870e97ea6cdc6",
       "files": 671,
-      "version": "1.0.35"
+      "version": "1.0.36"
     },
     "linux": {
       "archive": "source-linux.zip",
-      "sha256": "9ab01ab9c5dfd70d716ac7f01e743bf6b91ca1e49ca568b94fbb5469206a9d2d",
+      "sha256": "1d72b6ee426d8f60142440631a35fa27da48d9dbf908cf82eca9f2dd05a4eec0",
       "files": 671,
-      "version": "1.0.35"
+      "version": "1.0.36"
     },
     "web": {
       "archive": "source-web.zip",
-      "sha256": "be9609d1bd77952f35e54838f1e6e1b17da6af0cc2eb995119ac64c4f05f0b07",
+      "sha256": "9c88637a5a298cd8f4b32cffb00f35a3b6f160c001d45a54b75f30268ff8c11b",
       "files": 664,
-      "version": "1.0.35"
+      "version": "1.0.36"
     }
   }
 }
