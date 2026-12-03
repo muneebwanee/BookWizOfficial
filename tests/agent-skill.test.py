@@ -186,11 +186,20 @@ class AgentSkill(unittest.TestCase):
             for name, sha in manifest['files'].items(): self.assertEqual(hashlib.sha256(archive.read(name)).hexdigest(), sha)
             self.assertNotIn('dist/app.js', archive.namelist()); extracted = self.base / 'bundle'; archive.extractall(extracted)
         installed = self.run_cli('--agent', 'generic', '--destination', self.base / 'portable/bookwiz', script=extracted / 'install.py')
-        portable = Path(installed['destination']) / 'scripts/bookwiz.py'
+        skill = Path(installed['destination']); portable = skill / 'scripts/bookwiz.py'
+        self.assertTrue((skill / 'references/voice.md').is_file())
         shutil.rmtree(extracted)
         self.run_cli('init', self.project, '--title', 'A portable book', '--chapters', 1, script=portable)
         self.assertTrue(self.run_cli('validate', self.project, script=portable)['valid'])
-        self.assertTrue(Path(self.run_cli('export', self.project, '--format', 'epub', script=portable)['output']).is_file())
+        data = self.metadata(); source = self.project / data['chapters'][0]['file']; source.write_text('The portable chapter has an ending.\n', encoding='utf-8')
+        self.assertEqual(self.run_cli('status', self.project, script=portable)['words'], 6)
+        context = self.run_cli('context', self.project, '--chapter', 'chapter-001', script=portable)
+        self.assertIn('an ending.', context['context']['currentPassage']); self.assertFalse(context['sentToModel'])
+        added = self.run_cli('add-chapter', self.project, '--title', 'A second page', script=portable)
+        self.assertEqual(added['chapter']['id'], 'chapter-002')
+        self.assertTrue(Path(self.run_cli('snapshot', self.project, '--label', 'Portable checkpoint', script=portable)['snapshot']).is_file())
+        for format in ['markdown', 'epub', 'backup']:
+            self.assertTrue(Path(self.run_cli('export', self.project, '--format', format, script=portable)['output']).is_file())
 
     def test_bundle_detects_inconsistent_versions_and_corrupt_payloads(self):
         out = self.base / 'bundle.zip'; package.package(out)

@@ -13,6 +13,17 @@ def fixture(root):
  (root/'CITATION.cff').write_text('version: 1.0.0\ndate-released: 2026-01-01\n');(root/'dist').mkdir();(root/'dist/app.js').write_text('export const text="current";')
 
 class VersionTests(unittest.TestCase):
+ def test_visible_templates_restore_omitted_hidden_manifests_before_fingerprinting(self):
+  import shutil
+  with tempfile.TemporaryDirectory()as temp:
+   root=Path(temp);fixture(root)
+   shutil.copytree(ROOT/'packaging/agent-plugins',root/'packaging/agent-plugins')
+   (root/'plugin.json').write_text(json.dumps({'name':'bookwiz','version':'1.0.0'}))
+   state=version.prepare(root);self.assertEqual(state['version'],'1.0.1');version.check(root)
+   for name in version.PLUGIN_FILES:self.assertEqual(json.loads((root/name).read_text())['version'],'1.0.1')
+   missing=root/'.codex-plugin/plugin.json';missing.unlink()
+   with self.assertRaisesRegex(ValueError,'Missing generated agent manifests'):version.check(root)
+   self.assertFalse(version.prepare(root)['changed']);self.assertTrue(missing.is_file());version.check(root)
  def test_agent_plugin_versions_share_the_release_and_skill_edits_prepare_one_new_patch(self):
   with tempfile.TemporaryDirectory()as temp:
    root=Path(temp);fixture(root)
