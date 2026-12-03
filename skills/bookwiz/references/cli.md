@@ -33,3 +33,5 @@ Initialization fills these fields and creates empty chapters. Edit titles, summa
 `snapshot` retains known project sources under `versions/`; previous snapshots are not pruned. Reader exports default to `exports/<title>.<extension>`. `--output` can name another export location; an output inside the project must remain under `exports/`. `--force` applies only to the selected export and is never needed for a fresh path.
 
 The CLI does not generate model text. The agent provides drafting and editorial work through its host, under the writer's sharing choices. It does not automatically install image tools, enable plugins, grant trust, publish a book or schedule jobs.
+
+For listening reviews and a narration-script handoff, see [Reading and narration](voice.md). Speech synthesis and audio/video production require a separate suitable tool; they are not CLI export formats.

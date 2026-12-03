@@ -21,4 +21,6 @@ Open the actual EPUB in at least one reader. Confirm navigation, paragraph order
 
 For commercial printing, choose the printer and its actual trim, bleed, margins, cover dimensions and PDF requirements. The standalone skill does not include a PDF/TeX engine, font library or native printing bridge. Use the BookWiz application's proof/print/LaTeX tools when available, or another explicitly chosen production workflow. Never claim a platform/store upload or publication occurred when only local files were made.
 
+For an audiobook, podcast script or caption film, use the [reading and narration workflow](voice.md). Keep adaptations separate from the manuscript and review the actual audio, caption timing and selected model/voice terms before sharing.
+
 The writer's original output is excluded from the BookWiz software license and can be published commercially. The software and helper scripts themselves remain subject to BWNCL 1.0. Model and third-party asset terms remain separate.
