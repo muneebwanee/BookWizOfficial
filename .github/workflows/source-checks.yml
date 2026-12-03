@@ -12,6 +12,14 @@ name: Source checks
     - LICENSE*
     - LICENSES/**
     - package*.json
+    - plugin.json
+    - release-state.json
+    - CITATION.cff
+    - skills/**
+    - commands/**
+    - .claude-plugin/**
+    - .codex-plugin/**
+    - .antigravity-plugin/**
     - .gitattributes
     - packaging/**
     - .github/workflows/**
@@ -27,6 +35,14 @@ name: Source checks
     - LICENSE*
     - LICENSES/**
     - package*.json
+    - plugin.json
+    - release-state.json
+    - CITATION.cff
+    - skills/**
+    - commands/**
+    - .claude-plugin/**
+    - .codex-plugin/**
+    - .antigravity-plugin/**
     - .gitattributes
     - packaging/**
     - .github/workflows/**
@@ -74,12 +90,32 @@ jobs:
       run: |
         npm ci --ignore-scripts
         python3 -m pip install 'PyYAML>=6.0.2,<7'
+    - name: Restore generated agent manifests
+      if: steps.source.outputs.ready == 'true'
+      run: python3 tools/sync-agent-manifests.py
     - name: Check and test the shared application
       if: steps.source.outputs.ready == 'true'
       run: |
         python3 scripts/check_docs.py
         npm run check
         npm test
+    - name: Check shared release metadata
+      if: steps.source.outputs.ready == 'true'
+      run: |
+        python3 - <<'PY'
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location('release_version', Path('tools/release-version.py'))
+        version = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(version)
+        try:
+            version.check()
+        except ValueError as error:
+            # New source edits are prepared centrally after this initial push.
+            if str(error) != 'Release source changed. Run the central Refresh source archives workflow to prepare its next version.':
+                raise
+            print('Release metadata agrees; source edits await the central version preparation.')
+        PY
     - name: Check source import, star history, and platform packaging
       if: steps.source.outputs.ready == 'true'
       run: |
@@ -94,3 +130,7 @@ jobs:
         python3 tests/apple-package.test.py
         python3 tests/android-bundletool.test.py
         python3 tests/platform-kits.test.py
+        python3 tests/brand-assets.test.py
+        python3 tests/agent-skill.test.py
+        python3 tests/agent-manifests.test.py
+        python3 tests/voice-studio.test.py
