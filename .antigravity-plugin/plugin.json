@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "bookwiz",
+  "version": "1.0.40",
+  "description": "Plan, draft, revise and prepare original books with editable canon, offline project tools and reader exports.",
+  "author": {
+    "name": "muneebwanee",
+    "url": "https://github.com/muneebwanee"
+  },
+  "homepage": "https://github.com/muneebwanee/BookWizOfficial",
+  "repository": "https://github.com/muneebwanee/BookWizOfficial",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "writing",
+    "books",
+    "fiction",
+    "nonfiction",
+    "editing",
+    "epub",
+    "canon"
+  ],
+  "displayName": "BookWiz",
+  "suggestedPrompts": [
+    "Turn my book idea into a brief and a useful chapter plan.",
+    "Read this chapter closely and propose a bounded revision.",
+    "Prepare my saved manuscript for a reader export."
+  ]
+}
