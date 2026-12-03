@@ -32,3 +32,6 @@ native/apple/*.xcodeproj/
 
 # Keep the public platform source archives tracked.
 !/source-*.zip
+
+# Optional local voice environment
+.voice-venv/
