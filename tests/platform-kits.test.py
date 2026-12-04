@@ -45,6 +45,32 @@ class PlatformKits(unittest.TestCase):
                     self.assertIn(script,package['scripts']);self.assertIn('tools/'+tool,files)
                 self.assertIn('check:agent',package['scripts']);self.assertIn('tests/agent-skill.test.py',files)
                 self.assertIn('skills/bookwiz/SKILL.md',files);self.assertIn('plugin.json',files)
+    def test_native_proof_policy_tests_follow_each_actual_platform_source_layout(self):
+        # Execute the shipped policy test against the file selection used by build jobs.
+        # A full-tree npm test cannot detect accidental reads of an omitted host.
+        test_name='tests/native-proof-navigation.test.mjs'
+        android='native/android/app/src/main/java/com/muneebwanee/bookwiz/MainActivity.java'
+        apple='native/apple/iOS/BookWizApp.swift'
+        for target in kits.PLATFORMS:
+            with self.subTest(target=target),tempfile.TemporaryDirectory()as temp:
+                root=pathlib.Path(temp);files=kits.selected_files(target)
+                for name in ['package.json','SOURCE-MANIFEST.json',test_name,android,apple]:
+                    if name not in files:continue
+                    destination=root/name;destination.parent.mkdir(parents=True,exist_ok=True);destination.write_bytes(files[name])
+                result=subprocess.run(['node','--test',test_name],cwd=root,capture_output=True,text=True,timeout=60)
+                self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                # Intentionally absent hosts skip; a selected host must still exist.
+                selected=android if target=='android'else apple if target in ['ios','watchos','tvos']else None
+                if selected:
+                    (root/selected).unlink()
+                    missing=subprocess.run(['node','--test',test_name],cwd=root,capture_output=True,text=True,timeout=60)
+                    self.assertNotEqual(missing.returncode,0,'A missing selected native host must fail the build.')
+        with tempfile.TemporaryDirectory()as temp:
+            root=pathlib.Path(temp);destination=root/test_name;destination.parent.mkdir(parents=True);destination.write_bytes((ROOT/test_name).read_bytes())
+            (root/'package.json').write_text('{"type":"module"}',encoding='utf-8')
+            missing=subprocess.run(['node','--test',test_name],cwd=root,capture_output=True,text=True,timeout=60)
+            self.assertNotEqual(missing.returncode,0,'A full repository without its native hosts must fail.')
+
     def test_all_archives_are_self_contained_and_platform_specific(self):
         for target,meta in kits.PLATFORMS.items():
             with self.subTest(target=target):

@@ -5,12 +5,26 @@ import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 
-const android=await readFile(new URL('../native/android/app/src/main/java/com/muneebwanee/bookwiz/MainActivity.java',import.meta.url),'utf8');
-const apple=await readFile(new URL('../native/apple/iOS/BookWizApp.swift',import.meta.url),'utf8');
+// Full repositories contain both hosts. Portable build sources deliberately contain
+// only their selected host, as declared by the source packager's manifest.
+let sourceManifest;
+try{sourceManifest=JSON.parse(await readFile(new URL('../SOURCE-MANIFEST.json',import.meta.url),'utf8'));}
+catch(error){if(error.code!=='ENOENT')throw error;}
+if(sourceManifest)assert.ok(sourceManifest.format===1&&['android','ios','watchos','tvos','windows','macos','linux','web'].includes(sourceManifest.platform),'The source manifest must declare a known build platform.');
+async function nativeSource(relative,platforms,t){
+ try{return await readFile(new URL('../'+relative,import.meta.url),'utf8');}
+ catch(error){
+  // Missing selected-host files and any missing host in the full repository are
+  // failures. Only an explicitly unrelated portable host may omit this source.
+  if(error.code!=='ENOENT'||!sourceManifest||platforms.includes(sourceManifest.platform))throw error;
+  t.skip('This '+sourceManifest.platform+' source package excludes '+relative+'.');return null;
+ }
+}
 const inlineURLs=['about:blank','about:srcdoc'];
 const otherURLs=[null,'about:srcdoc#chapter','about:blank#chapter','about:srcdoc-evil','about:blank?url=https://evil.test','data:text/html,proof','javascript:alert(1)','blob:https://bookwiz.local/proof','https://evil.test/proof'];
 
 test('Android allows generated inline proofs only below its still-local main frame',async t=>{
+ const android=await nativeSource('native/android/app/src/main/java/com/muneebwanee/bookwiz/MainActivity.java',['android'],t);if(android===null)return;
  const method=android.match(/private static boolean isStudioInlineFrame\([^)]*\)\{[^}]*\}/)?.[0];
  assert.ok(method,'The native navigation decision must have a testable inline-frame guard.');
  assert.match(android,/if\(url\.startsWith\(ORIGIN\+"\/"\)\|\|isStudioInlineFrame\(url,request\.isForMainFrame\(\),view\.getUrl\(\)\)\)return false/);
@@ -39,7 +53,8 @@ test('Android allows generated inline proofs only below its still-local main fra
  assert.doesNotThrow(()=>execFileSync(java,[file],{encoding:'utf8'}));
 });
 
-test('iOS permits inline proof subframes only from the studio security origin',()=>{
+test('iOS permits inline proof subframes only from the studio security origin',async t=>{
+ const apple=await nativeSource('native/apple/iOS/BookWizApp.swift',['ios','watchos','tvos'],t);if(apple===null)return;
  const body=apple.match(/private func isStudioInlineFrame\(_ action:WKNavigationAction\)->Bool \{([\s\S]*?)\n    \}/)?.[1];
  assert.ok(body,'The native navigation decision must retain its inline-frame guard.');
  assert.match(apple,/url\.port==4318 \|\| isStudioInlineFrame\(action\) \{decisionHandler\(\.allow\)\}/);
