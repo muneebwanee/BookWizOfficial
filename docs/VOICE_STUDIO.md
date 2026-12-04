@@ -47,6 +47,6 @@ Open its printed local address on that computer (default `http://127.0.0.1:4320`
 
 ## Development checks
 
-Run `npm run check` and `npm test`. The neural engine, cloud PCM transport, playback/export lifecycle and native proof navigation have regression tests. `node tools/sync-neural-voice.mjs --check` verifies every bundled runtime file against the pinned inventory; omit `--check` to reproduce the vendor directory from its pinned upstream package.
+Run `npm run check` and `npm test`. The neural engine, cloud PCM transport, playback/export lifecycle and native proof navigation have regression tests. `node tools/sync-neural-voice.mjs --check` verifies every bundled runtime file against the pinned inventory, accepting LF/CRLF for UTF-8 text while requiring exact WebAssembly bytes; omit `--check` to reproduce the vendor directory from its pinned upstream package.
 
 Real Chromium testing verified CPU frame streaming, model reuse with all HTTPS requests blocked, WAV decoding and playable VP8/Opus caption video. Native navigation guards and Electron book proofs were also exercised. Android/iOS device performance and paid OpenAI inference require testing on the target device/account; unit mocks do not establish those results.
