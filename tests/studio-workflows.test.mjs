@@ -6,6 +6,7 @@ for(const k of ['window','document','localStorage','sessionStorage','location','
 Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
 window.scrollTo=()=>{throw Error('Use the workspace scroller.');};dom.window.HTMLElement.prototype.scrollTo=()=>{};
 dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};dom.window.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new Event('close'));};
+globalThis.AudioContext=class{state='running';resume(){return Promise.resolve();}suspend(){return Promise.resolve();}};
 await import('../dist/app.js');
 const pause=()=>new Promise(r=>setTimeout(r,5));
 const click=async selector=>{const el=document.querySelector(selector);assert.ok(el,'Missing '+selector);el.click();await pause();};

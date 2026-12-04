@@ -84,8 +84,13 @@ class PlatformKits(unittest.TestCase):
     def test_web_source_has_no_nested_installers_and_uses_portable_download_links(self):
         files=kits.selected_files('web');self.assertFalse(any(n.startswith('dist/downloads/')for n in files));self.assertIn(b'bundledAndroid=false',files['dist/devices.js'])
         with tempfile.TemporaryDirectory()as temp:
-            output=pathlib.Path(temp)/'source-web.zip';kits.make_zip(output,files);self.assertLess(output.stat().st_size,8*1024*1024)
+            # The pinned natural voice runtime adds ~6.7 MB compressed to the previous
+            # 8 MiB source budget. Its ~65 MB model remains an opt-in device download.
+            output=pathlib.Path(temp)/'source-web.zip';kits.make_zip(output,files);self.assertLess(output.stat().st_size,16*1024*1024)
             self.assertEqual(output.stat().st_mode&0o777,0o644)
+            self.assertIn('tools/sync-neural-voice.mjs',files)
+            self.assertIn('dist/vendor/phonon-tts/SOURCE.json',files)
+            self.assertFalse(any(name.endswith(('.gguf','.safetensors'))for name in files))
     def test_extraction_and_regeneration_use_only_the_source_zip(self):
         # Workflow extraction code is deliberately stdlib-only; no app source is checked out outside the ZIP.
         import yaml
