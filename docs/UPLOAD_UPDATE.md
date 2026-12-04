@@ -49,3 +49,7 @@ If Source checks or platform builds stop with `Neural voice vendor file changed:
 ## Platform test-layout repair
 
 If Source checks pass but platform jobs stop with `ENOENT` in `tests/native-proof-navigation.test.mjs`, upload the platform-test repair together. Platform packages deliberately contain only their selected native host. The test now skips only hosts excluded by a valid source manifest and still fails when a selected host is missing. Packaging regressions exercise all eight real platform selections so full-repository checks cover this build-layout difference too. No workflow replacement, dependency update or file deletion is required; the central workflow prepares the next release version after upload.
+
+## Hosted Apple runners and transient collection failures
+
+The Apple workflow update selects `macos-15-intel` with the documented Xcode 26.2 installation to avoid the macOS ARM runner capacity failure reported by GitHub while retaining modern Apple SDKs. It retains universal Mac output and the existing Apple targets. Replace all four actual `.github/workflows/build-*.yml` files supplied in this update along with their visible `packaging/github/` copies. The collector retries temporary connection failures up to three times without retrying permission failures or forwarding API credentials to artifact storage. Publication still requires all eight successful builds. A green waiting publisher run does not mean a release was published.
