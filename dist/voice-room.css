@@ -1,0 +1,36 @@
+/* The in-app voice room shares the chosen palette and keeps its footer visible. */
+:root[data-pack] dialog.narration-dialog { width: min(720px, calc(100vw - 32px)); }
+.narration-dialog .dialog-body { overscroll-behavior: contain; }
+.narration-dialog :is(form, .form-grid, .field, .row, details) { min-width: 0; }
+.narration-dialog .voice-room-intro { margin: 0 0 8px; max-width: 54ch; line-height: 1.65; }
+.narration-dialog :is(.voice-model-card, .voice-live-controls, .voice-script-editor, .voice-exports, .voice-install-guide) {
+  border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 0;
+}
+.narration-dialog :is(.voice-model-card, .voice-live-controls) { background: var(--surface); }
+.narration-dialog .voice-model-card > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.narration-dialog .voice-model-card p { margin: 12px 0; line-height: 1.65; }
+.narration-dialog .voice-badge { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.narration-dialog summary { cursor: pointer; font-weight: 600; line-height: 1.5; padding-block: 4px; }
+.narration-dialog details[open] > summary { margin-bottom: 14px; }
+.narration-dialog #voice-script { width: 100%; min-height: 160px; resize: vertical; line-height: 1.7; }
+.narration-dialog :is(#narration-status, #voice-model-status) { min-height: 24px; font-size: 13px; overflow-wrap: anywhere; }
+.narration-dialog #narration-status { margin: 0 0 12px; }
+.narration-dialog .voice-live-controls > .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.narration-dialog .voice-live-controls .btn { width: 100%; }
+.narration-dialog .voice-download-progress { width: 100%; height: 6px; accent-color: var(--green); }
+.narration-dialog .voice-motion-choice { display: flex; align-items: flex-start; gap: 10px; margin-block: 18px; line-height: 1.6; font-size: 13px; }
+.narration-dialog .voice-motion-choice input { flex: 0 0 auto; margin: 4px 0 0; accent-color: var(--green); }
+.narration-dialog .voice-created { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 20px; }
+.narration-dialog .voice-created audio { display: block; width: 100%; max-width: 100%; }
+.narration-dialog .voice-created .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.narration-dialog .voice-room-note { margin: 0; font-size: 11px; line-height: 1.7; }
+.narration-dialog .btn { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  :root[data-pack] dialog.narration-dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 24px); }
+  .narration-dialog .form-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .narration-dialog :is(.voice-model-card, .voice-live-controls, .voice-script-editor, .voice-exports, .voice-install-guide) { padding: 14px; border-radius: 12px; }
+  .narration-dialog .voice-created .row { grid-template-columns: minmax(0, 1fr); }
+}
+:root[data-pack] dialog.narration-dialog .btn { min-width: 0; max-width: 100%; white-space: normal; }
+.narration-dialog audio { min-width: 0; }
+.narration-dialog .voice-motion-choice input { width: 18px; height: 18px; padding: 0; }
