@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Collect all eight verified builds for the current immutable source tag. BWNCL-1.0."""
 from __future__ import annotations
+import http.client
 import argparse,base64,hashlib,importlib.util,io,json,os,re,stat,time,urllib.request,urllib.error,zipfile
 from pathlib import Path,PurePosixPath
 TARGETS=['android','ios','watchos','tvos','windows','macos','linux','web']
@@ -12,7 +13,7 @@ def api_client(repository,token,api='https://api.github.com'):
  if not api.startswith('https://'):raise ValueError('Use an HTTPS GitHub API.')
  base=api.rstrip('/')+'/repos/'+repository
  headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}
- def get(path,binary=False):
+ def once(path,binary=False):
   request=urllib.request.Request(base+path,headers=headers)
   if not binary:
    try:
@@ -28,6 +29,15 @@ def api_client(repository,token,api='https://api.github.com'):
    if not location.startswith('https://'):raise ValueError('GitHub did not return a secure artifact download.')
    # The signed artifact URL must never receive the GitHub API token.
    with urllib.request.urlopen(location,timeout=180)as response:return response.read(1024*1024*1024+1)
+ def get(path,binary=False):
+  # Retry idempotent reads only; redirects still strip the API credential.
+  for attempt in range(3):
+   try:return once(path,binary)
+   except urllib.error.HTTPError as error:
+    if error.code not in [429,500,502,503,504]or attempt==2:raise
+   except (urllib.error.URLError,http.client.HTTPException,TimeoutError,ConnectionError):
+    if attempt==2:raise
+   time.sleep(2**attempt)
  return get
 
 def extract(data,directory):
