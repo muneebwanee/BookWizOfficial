@@ -60,7 +60,7 @@ Three original reading samples are included. Read them, edit them, or clear a sp
 
 ## See the room before you settle in
 
-**Preview studio** opens a separate window inside BookWiz. Inspect the real library, writing editor, Draft Flow, covers, proofs, model hub and settings at phone, tablet and desktop sizes. Switch between ten palettes and five control styles, inspect the refined brand assets and play the short motion studies. Its sample library uses separate memory storage; your books and saved connections stay in the writing room.
+**The developer preview** runs at `preview.html` through `npm run preview`. Inspect the real library, writing editor, Draft Flow, covers, proofs, model hub and settings at phone, tablet and desktop sizes. Switch between ten palettes and five control styles, inspect the refined brand assets and play the short motion studies. Its sample library uses separate memory storage. In the app, **Preview book** shows your manuscript; the developer tour is kept outside the writing navigation.
 
 [Open the preview guide →](docs/PREVIEW_STUDIO.md) · [Identity and artwork →](docs/BRAND.md)
 
@@ -176,6 +176,6 @@ If BookWiz earns a place on your desk, your support helps me keep building it. A
 
 ### Give your pages a voice
 
-An optional [local Voice studio](docs/VOICE_STUDIO.md) uses Kyutai Pocket TTS for English previews, WAV narration, MP3 episodes and themed MP4 caption films, with quiet original backgrounds. Open **Listen → Voice studio · podcast & video** to export chapter text. Python/Pocket TTS are optional computer dependencies; MP3/video also require FFmpeg. Dessa and Moshi demos are linked separately, with their actual availability explained.
+[Voice studio](docs/VOICE_STUDIO.md) now reads your pages inside BookWiz. Choose installed device voices, private English neural narration with a one-time ~65 MB model download, or streamed OpenAI speech through your own API connection. Create WAV episodes, passage captions and themed caption videos with quiet original backgrounds. No Python helper is needed for the in-app workflow; the older computer helper remains optional.
 
 For browser uploads, follow [the update checklist](docs/UPLOAD_UPDATE.md). It includes direct editor links for the two release workflows and explains how visible templates restore the hidden agent manifests.

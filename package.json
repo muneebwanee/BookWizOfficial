@@ -27,7 +27,8 @@
     "check:agent": "python3 tests/agent-skill.test.py",
     "voice:studio": "python3 tools/voice-studio.py",
     "sync:agents": "python3 tools/sync-agent-manifests.py",
-    "check:agent-manifests": "python3 tools/sync-agent-manifests.py --check"
+    "check:agent-manifests": "python3 tools/sync-agent-manifests.py --check",
+    "vendor:voice": "node tools/sync-neural-voice.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.2",

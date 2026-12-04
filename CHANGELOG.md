@@ -12,6 +12,14 @@ What is new in the writing room.
 
 ---
 
+## Next prepared release · Your pages, aloud
+
+- Android and iOS permit trusted embedded book proofs while retaining external-navigation restrictions.
+- Listen opens an in-app Voice studio with installed voices, opt-in local Phonon English narration and streamed OpenAI speech.
+- Separate episode scripts produce WAV audio, passage captions and themed caption videos, with optional quiet original backgrounds.
+- Local model downloads, worker cancellation, playback, exports and preview isolation have regression coverage; the runtime and model provenance are pinned.
+- The developer design tour remains at `preview.html`; ordinary writing navigation uses the manuscript's Preview book action.
+
 ## 1.0.17 · A clearer room, a portable writing partner
 
 - Refined folded-book identity, outlined wordmarks, optical small-size marks, platform icons and a reproducible brand generator.
