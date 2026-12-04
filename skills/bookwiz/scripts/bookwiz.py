@@ -333,7 +333,8 @@ def main(argv=None):
     p = parser(); args = p.parse_args(argv)
     try:
         result = args.run(args)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        # Escaped JSON round-trips Unicode even on legacy Windows consoles.
+        print(json.dumps(result, ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError, UnicodeError, KeyError) as error:
         p.exit(1, 'BookWiz: ' + str(error) + '\n')

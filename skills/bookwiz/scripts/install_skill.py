@@ -82,7 +82,7 @@ def install(args):
         staged = Path(temp) / 'bookwiz'; staged.mkdir()
         for name, data in payload.items():
             path = staged / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(data); path.chmod(0o644)
-        (staged / RECEIPT).write_text(json.dumps({'format': 1, 'source': 'https://github.com/muneebwanee/BookWizOfficial', 'files': hashes}, indent=2) + '\n')
+        (staged / RECEIPT).write_text(json.dumps({'format': 1, 'source': 'https://github.com/muneebwanee/BookWizOfficial', 'files': hashes}, indent=2) + '\n', encoding='utf-8')
         if destination.exists():
             raise ValueError('Destination appeared during installation; existing work was preserved.')
         staged.rename(destination)
@@ -100,7 +100,7 @@ def main(argv=None):
     parser.add_argument('--dry-run', action='store_true', help='Show the destination without creating files.')
     args = parser.parse_args(argv)
     try:
-        print(json.dumps(install(args), ensure_ascii=False, indent=2))
+        print(json.dumps(install(args), ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError) as error:
         parser.exit(1, 'BookWiz installer: ' + str(error) + '\n')
