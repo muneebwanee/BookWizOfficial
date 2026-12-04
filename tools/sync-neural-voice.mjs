@@ -34,6 +34,15 @@ const notices=[
  {file:'MODEL-README.md',url:model.baseURL+'README.md',sha256:'fc04467c0e5560e89cd5bbded052e9b7f6c23e2abcdd03a32a3a07a27a7ea3ed'},
 ];
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+// Git and browser uploads can convert CRLF to LF. Preserve upstream byte hashes
+// separately, then distribute and verify UTF-8 text with canonical LF endings.
+// WebAssembly is always byte-exact, including any CRLF-like byte sequence.
+const textNormalization='utf8-lf';
+function canonicalBytes(file,bytes){
+ if(file.endsWith('.wasm'))return bytes;
+ try{new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw Error(`Neural voice vendor text is not UTF-8: ${file}`);}
+ return Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n'),'utf8');
+}
 async function paths(dir){
  const result=[];
  for(const entry of await readdir(dir,{withFileTypes:true})){
@@ -46,10 +55,11 @@ async function paths(dir){
 }
 if(process.argv.includes('--check')){
  const source=JSON.parse(await readFile(join(target,'SOURCE.json'),'utf8'));
- if(JSON.stringify(source.runtime)!==JSON.stringify(runtime)||JSON.stringify(source.model)!==JSON.stringify(model))throw Error('Neural voice source pins differ; run node tools/sync-neural-voice.mjs.');
+ if(source.format!==2||source.textNormalization!==textNormalization||JSON.stringify(source.runtime)!==JSON.stringify(runtime)||JSON.stringify(source.model)!==JSON.stringify(model)||JSON.stringify(source.notices)!==JSON.stringify(notices))throw Error('Neural voice source pins differ; run node tools/sync-neural-voice.mjs.');
  const actual=(await paths(target)).map(path=>relative(target,path).replaceAll('\\','/')).filter(path=>path!=='SOURCE.json');
  if(JSON.stringify(actual)!==JSON.stringify(Object.keys(source.files).sort()))throw Error('Neural voice vendor file inventory changed.');
- for(const file of actual)if(digest(await readFile(join(target,file)))!==source.files[file])throw Error(`Neural voice vendor file changed: ${file}`);
+ if(JSON.stringify(Object.keys(source.upstreamFiles).sort())!==JSON.stringify(actual))throw Error('Neural voice upstream inventory changed.');
+ for(const file of actual)if(digest(canonicalBytes(file,await readFile(join(target,file))))!==source.files[file])throw Error(`Neural voice vendor file changed: ${file}`);
  console.log(`Verified ${actual.length} pinned neural voice runtime and notice files; model weights are not bundled.`);
 }else{
  async function download(url){const response=await fetch(url);if(!response.ok)throw Error(`HTTP ${response.status}: ${url}`);return Buffer.from(await response.arrayBuffer());}
@@ -74,10 +84,13 @@ if(process.argv.includes('--check')){
  }
  if(files.size!==35||JSON.parse(files.get('package.json').toString()).version!==runtime.version)throw Error('Unexpected neural voice npm package.');
  for(const notice of notices){const bytes=await download(notice.url);if(digest(bytes)!==notice.sha256)throw Error(`Neural voice notice integrity mismatch: ${notice.file}`);files.set(notice.file,bytes);}
+ // Record original npm/notice bytes before the documented text-only conversion.
+ const upstreamFiles=Object.fromEntries([...files].sort(([a],[b])=>a.localeCompare(b,'en')).map(([name,bytes])=>[name,digest(bytes)]));
+ for(const [name,bytes]of files)files.set(name,canonicalBytes(name,bytes));
  // Do not remove the previous, verified runtime until every download is validated.
  await rm(target,{recursive:true,force:true});
  for(const [file,bytes] of files){await mkdir(dirname(join(target,file)),{recursive:true});await writeFile(join(target,file),bytes);}
  const hashes=Object.fromEntries([...files].sort(([a],[b])=>a.localeCompare(b,'en')).map(([name,bytes])=>[name,digest(bytes)]));
- await writeFile(join(target,'SOURCE.json'),JSON.stringify({runtime,model,notices,files:hashes},null,2)+'\n');
+ await writeFile(join(target,'SOURCE.json'),JSON.stringify({format:2,textNormalization,runtime,model,notices,upstreamFiles,files:hashes},null,2)+'\n');
  console.log(`Vendored ${runtime.name}@${runtime.version}; no model weights downloaded. Verify with --check.`);
 }
