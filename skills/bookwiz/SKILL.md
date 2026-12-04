@@ -5,7 +5,7 @@ license: BWNCL-1.0 for code; CC-BY-4.0 for first-party documentation
 compatibility: Any Agent Skills host with local files. Optional tools require Python 3.10 or newer, standard library only. Model, browser, image and native-device tools depend on the host.
 metadata:
   author: muneebwanee
-  version: "1.0.50"
+  version: "1.0.51"
   homepage: https://github.com/muneebwanee/BookWizOfficial
 ---
 
