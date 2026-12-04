@@ -1,0 +1,90 @@
+{
+  "runtime": {
+    "name": "phonon-tts",
+    "version": "0.8.1",
+    "license": "MIT OR Apache-2.0",
+    "source": "https://github.com/gradium-ai/xn-ptts",
+    "sourceRevision": "c59d579471b6fb5d90bff307ed109b55b6e2c294",
+    "tarball": "https://registry.npmjs.org/phonon-tts/-/phonon-tts-0.8.1.tgz",
+    "integrity": "sha512-3goNcrp2BManLqUPEM+Z+fLrPvS2mMRL09Gf5c+CDi9wEHIf76NAPhSc7dnj1UyOIJsYdQ5WGgtqmHaIExStEg=="
+  },
+  "model": {
+    "id": "gradium/phonon-31m-en",
+    "revision": "92741c5b07d085ff840e26fea8ce43110b87852f",
+    "license": "Apache-2.0",
+    "language": "en",
+    "source": "https://huggingface.co/gradium/phonon-31m-en",
+    "baseURL": "https://huggingface.co/gradium/phonon-31m-en/resolve/92741c5b07d085ff840e26fea8ce43110b87852f/",
+    "downloadBytes": 65051089,
+    "files": {
+      "config.json": {
+        "bytes": 4634,
+        "sha256": "b5d0f88353638370d94035b7d73d7d6577c0554d78f8d7ecfd40490aae39ae85"
+      },
+      "tokenizer.json": {
+        "bytes": 277967,
+        "sha256": "691a00068fa7b989f2f3e5ae5daa2d1a5bb319f2d5360deafcfb19a8bb6e7936"
+      },
+      "model.q8.gguf": {
+        "bytes": 64512352,
+        "sha256": "a7d9aad2cd6dc66473f24a08bc6d2939030ef4d751ef82349361fbef3272dbae"
+      },
+      "default-voice.safetensors": {
+        "bytes": 256136,
+        "sha256": "dc537478eaadc1a5257fcda2e3501ab81e14c111a5d95a5838f350db2afd0f1a"
+      }
+    },
+    "licenseURL": "https://huggingface.co/gradium/phonon-31m-en/resolve/8f7a37c94a4c58b04c8287300c53f11d2e208eae/LICENSE"
+  },
+  "notices": [
+    {
+      "file": "MODEL-LICENSE-APACHE-2.0.txt",
+      "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/8f7a37c94a4c58b04c8287300c53f11d2e208eae/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "file": "MODEL-README.md",
+      "url": "https://huggingface.co/gradium/phonon-31m-en/resolve/92741c5b07d085ff840e26fea8ce43110b87852f/README.md",
+      "sha256": "fc04467c0e5560e89cd5bbded052e9b7f6c23e2abcdd03a32a3a07a27a7ea3ed"
+    }
+  ],
+  "files": {
+    "client.js": "11effb4d55c3640acb9ee05d9462f36c468a0f834fdce104aa68056448af1460",
+    "device.js": "db390629ec99f1ac53c4fa03a69f687adb11e0c4c53373184387f331e3b4ec38",
+    "fetch.js": "fe28ae73b476a1b014098843335141efad3a943c98939a72d2d907ee4596582c",
+    "gpu/codec.js": "9d8a060cf9dc4d7830d064bbfad063a2d30f73cd00023a909b16a1eb492cef6f",
+    "gpu/dispatch.js": "40eb25be815281defcd79e57e25379d382f8cf7df971578dd9dae6f86605a2c4",
+    "gpu/engine.js": "1560b9112ff420168dd86e4019b08aab38e6583d4cd26c15f32ceb085d65419c",
+    "gpu/gguf.js": "bd3f277d0357c0b7ba1e16edae38a5d6fba43980293ef1ae0e2986160046f126",
+    "gpu/kernels.js": "cd2b5c534fb84021ac4e7567782ee64619de3feb1c0a40b815b7fb01740d0e49",
+    "gpu/lm.js": "7fddcd2b848c963161c8e62c0dd88f912d3377b1c1190947f19811c0b9570145",
+    "gpu/support.js": "411844132da76bfb9b3418b1b8513b2bca484e1a803dcb4ca47a1fc6483f2840",
+    "gpu/weights.js": "4d43f102d7650ec5bcffcd0887b714c5461b7f8c547b2e9e77d3e4461fdbf7a6",
+    "hub.js": "eb500b1096901747d3fd57d2ebd687b4ea22a1432eeb73c4db655964ec8fcdfe",
+    "index.d.ts": "42bd329ea5c8459d9bd7dbe972fd2dd506987b45e24a9128cf71216d4f9d4360",
+    "index.js": "c10070adeff5883037aab6b21baf2cfb274af89c2d74bf0fa182523af8995bee",
+    "LICENSE-APACHE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+    "MODEL-LICENSE-APACHE-2.0.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "MODEL-README.md": "fc04467c0e5560e89cd5bbded052e9b7f6c23e2abcdd03a32a3a07a27a7ea3ed",
+    "package.json": "8c0c10af287b93a93f5b37c281ea030866ae8f8181bed6bdf1fe33f684d6148a",
+    "README.md": "0ec804d591ff349a94d52d00006a4b997ccfe7da7097ff74e853dd93a9fa9f13",
+    "simd.js": "002ae86d173038fe83449b623510c2e697f3837e3a9f39c2c7445525efd9fb3b",
+    "stt.js": "89ecdeb52411b3b630aa70b0952adde77c347692a6ca81868378d266d6b57571",
+    "THIRD_PARTY_LICENSES.md": "c30866e0643939fe87fbef7eb67f2b65196007a59770eec232746358e04fcb80",
+    "threads.js": "19782737d03b71e028b7924d80cd5d14820f23e28ca352e65975c1a0dfccea0f",
+    "wasm-threads/phonon_tts_bg.wasm": "af6a62ca010818729d1abadbc7a3be6aa5f15e5ad83c0f8b58fbff7be219f364",
+    "wasm-threads/phonon_tts_bg.wasm.d.ts": "1ffe0a9717f2b845ef136afe5857a2439f326cff7fcfc1c885c8cee9f2066368",
+    "wasm-threads/phonon_tts_simd_bg.wasm": "091b5289b4bec1888b54faf988ef085342cc1ad50f3460470ef1884bb0833389",
+    "wasm-threads/phonon_tts.d.ts": "ba7e0e776f095694ea8bdb55df4adb8a65ef480cd38a46d5ad3ebed14edd2dc4",
+    "wasm-threads/phonon_tts.js": "6fd9a0c9a2c4c3f772a90ffadbda526d8691adf553d78dd3bb3583da00319922",
+    "wasm-threads/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/workerHelpers.js": "cbdef38f2155f8f5b243bb6bf113706c1a26c911833b19de4bc85b9cccbab94f",
+    "wasm/phonon_tts_bg.wasm": "bf9ebe77f5eba01aa555d1b1747b91cfb8c1888f683323ea3253fadc08ba0270",
+    "wasm/phonon_tts_bg.wasm.d.ts": "7d5b0f98ebcff99ba148bd92106cc08c5cdc0051e5fe7414b3d204157fa404e8",
+    "wasm/phonon_tts_simd_bg.wasm": "bf2e107fb53bae918ff52548f9df98583cc58186ce1562b547182c4f73f23c4a",
+    "wasm/phonon_tts.d.ts": "456436c0cd9fbd62f3338f350e77fcffc85d17a5e3fe66582419d24de59166cd",
+    "wasm/phonon_tts.js": "7f41714ea9aa40573361755320c4e8d0a2a145e2e08570c7dc1e6bf8086527a3",
+    "wav.js": "ffe180a940387cf3e5259e68b0a052934b9860034d2f9c82527c986e132d9ce1",
+    "worker.js": "cb075b75c5242a455f46390a77ac82c4429278ba1f2f1b5c6501f42f371d7a05"
+  }
+}
