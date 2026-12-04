@@ -12,6 +12,11 @@ What is new in the writing room.
 
 ---
 
+## Next prepared release · Reliable voice-runtime checks
+
+- Make voice-runtime verification reproducible after Git and browser uploads normalize text line endings, retaining original upstream hashes and exact binary checks.
+- Exercise a real Git checkout, CRLF text and rejected JavaScript/WebAssembly changes in regression coverage.
+
 ## Next prepared release · Your pages, aloud
 
 - Android and iOS permit trusted embedded book proofs while retaining external-navigation restrictions.
