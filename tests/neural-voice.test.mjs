@@ -126,3 +126,32 @@ test('the shipped runtime and notices match their reproducible integrity invento
  const output=execFileSync(process.execPath,['tools/sync-neural-voice.mjs','--check'],{cwd:new URL('..',import.meta.url),encoding:'utf8'});
  assert.match(output,/Verified 37 pinned/);
 });
+
+test('Git checkout and CRLF text keep vendor integrity while source and WASM changes fail',async t=>{
+ const {cp,mkdtemp,mkdir,readFile,rm,writeFile}=await import('node:fs/promises');
+ const {join}=await import('node:path');const {tmpdir}=await import('node:os');
+ const fixture=await mkdtemp(join(tmpdir(),'bookwiz-neural-integrity-'));t.after(()=>rm(fixture,{recursive:true,force:true}));
+ const sourceRoot=new URL('..',import.meta.url),vendor=join(fixture,'dist/vendor/phonon-tts');
+ await mkdir(join(fixture,'tools'),{recursive:true});
+ await cp(new URL('tools/sync-neural-voice.mjs',sourceRoot),join(fixture,'tools/sync-neural-voice.mjs'));
+ await cp(new URL('dist/vendor/phonon-tts',sourceRoot),vendor,{recursive:true});
+ await cp(new URL('.gitattributes',sourceRoot),join(fixture,'.gitattributes'));
+ const source=JSON.parse(await readFile(join(vendor,'SOURCE.json'),'utf8'));
+ const helper='wasm-threads/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/workerHelpers.js';
+ const helperPath=join(vendor,helper),helperLF=(await readFile(helperPath,'utf8')).replace(/\r\n/g,'\n');
+ await writeFile(helperPath,helperLF.replace(/\n/g,'\r\n'));
+ execFileSync('git',['init','--quiet'],{cwd:fixture});execFileSync('git',['add','.'],{cwd:fixture,stdio:'pipe'});
+ await rm(helperPath);execFileSync('git',['checkout-index','--all','--force'],{cwd:fixture});
+ assert.equal(await readFile(helperPath,'utf8'),helperLF,'Git recreates the upstream helper as LF text');
+ const check=()=>execFileSync(process.execPath,['tools/sync-neural-voice.mjs','--check'],{cwd:fixture,encoding:'utf8',stdio:'pipe'});
+ assert.match(check(),/Verified 37 pinned/);
+ for(const name of Object.keys(source.files))if(!name.endsWith('.wasm')){
+  const file=join(vendor,name),text=(await readFile(file,'utf8')).replace(/\r\n/g,'\n');await writeFile(file,text.replace(/\n/g,'\r\n'));
+ }
+ assert.match(check(),/Verified 37 pinned/,'Windows/editor CRLF text has identical canonical content');
+ await writeFile(helperPath,helperLF+'\n// Changed executable source.\n');
+ assert.throws(check,error=>/Neural voice vendor file changed:.*workerHelpers\.js/.test(error.stderr));
+ await writeFile(helperPath,helperLF);
+ const binaryPath=join(vendor,'wasm/phonon_tts_bg.wasm'),binary=await readFile(binaryPath);binary[20]^=1;await writeFile(binaryPath,binary);
+ assert.throws(check,error=>/Neural voice vendor file changed: wasm\/phonon_tts_bg\.wasm/.test(error.stderr),'Binary changes are never normalized');
+});
