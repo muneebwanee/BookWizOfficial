@@ -12,6 +12,11 @@ What is new in the writing room.
 
 ---
 
+## Next prepared release · Platform build tests
+
+- Run native proof navigation tests for the host actually included in each platform package, retaining failures for missing required source.
+- Check the test against all eight packaged source layouts and deliberately missing host files before dispatching release builds.
+
 ## Next prepared release · Reliable voice-runtime checks
 
 - Make voice-runtime verification reproducible after Git and browser uploads normalize text line endings, retaining original upstream hashes and exact binary checks.
