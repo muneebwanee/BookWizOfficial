@@ -49,7 +49,7 @@ def fingerprint(root=ROOT):
     return digest.hexdigest()
 
 
-def write_json(path,value):path.write_text(json.dumps(value,indent=2)+'\n')
+def write_json(path,value):path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
 
 
 def agent_manifests(root,check_only=False):
@@ -63,66 +63,66 @@ def agent_manifests(root,check_only=False):
 
 
 def prepare(root=ROOT):
-    root=Path(root);agent_manifests(root);package=json.loads((root/'package.json').read_text());current=package['version'];parts(current)
-    state=json.loads((root/STATE).read_text())if(root/STATE).exists()else None
+    root=Path(root);agent_manifests(root);package=json.loads((root/'package.json').read_text(encoding='utf-8'));current=package['version'];parts(current)
+    state=json.loads((root/STATE).read_text(encoding='utf-8'))if(root/STATE).exists()else None
     source=fingerprint(root);changed=not state or state.get('fingerprint')!=source or state.get('version')!=current
     if changed:
         if state and parts(current)>parts(state['version']):version=current
         else:
             major,minor,patch=parts(state['version']if state else current);version=f'{major}.{minor}.{patch+1}'
     else:version=current
-    apple=root/'native/apple/project.yml';apple_text=apple.read_text()if apple.exists()else''
+    apple=root/'native/apple/project.yml';apple_text=apple.read_text(encoding='utf-8')if apple.exists()else''
     existing=re.search(r'CURRENT_PROJECT_VERSION:\s*(\d+)',apple_text)
     build=(int(state.get('build',0))if state else int(existing[1])if existing else 0)+(1 if changed else 0)
     for name in ['package.json','package-lock.json','native/desktop/runtime/package.json']:
         path=root/name
         if not path.exists():continue
-        data=json.loads(path.read_text());data['version']=version
+        data=json.loads(path.read_text(encoding='utf-8'));data['version']=version
         if name=='package-lock.json'and ''in data.get('packages',{}):data['packages']['']['version']=version
         write_json(path,data)
     for name in PLUGIN_FILES:
         path=root/name
         if path.exists():
-            data=json.loads(path.read_text());data['version']=version;write_json(path,data)
+            data=json.loads(path.read_text(encoding='utf-8'));data['version']=version;write_json(path,data)
     if(root/MARKETPLACE).exists():
-        data=json.loads((root/MARKETPLACE).read_text())
+        data=json.loads((root/MARKETPLACE).read_text(encoding='utf-8'))
         for plugin in data.get('plugins',[]):
             if plugin.get('name')=='bookwiz':plugin['version']=version
         write_json(root/MARKETPLACE,data)
     if(root/SKILL).exists():
-        text=(root/SKILL).read_text();text,found=re.subn(r'(?m)^  version:[^\n]*',f'  version: "{version}"',text,count=1)
+        text=(root/SKILL).read_text(encoding='utf-8');text,found=re.subn(r'(?m)^  version:[^\n]*',f'  version: "{version}"',text,count=1)
         if found!=1:raise ValueError('The BookWiz skill needs metadata.version.')
-        (root/SKILL).write_text(text)
+        (root/SKILL).write_text(text,encoding='utf-8')
     if apple.exists():
         apple_text=re.sub(r'MARKETING_VERSION:[^\n]*',f'MARKETING_VERSION: "{version}"',apple_text)
-        apple_text=re.sub(r'CURRENT_PROJECT_VERSION:[^\n]*',f'CURRENT_PROJECT_VERSION: {build}',apple_text);apple.write_text(apple_text)
+        apple_text=re.sub(r'CURRENT_PROJECT_VERSION:[^\n]*',f'CURRENT_PROJECT_VERSION: {build}',apple_text);apple.write_text(apple_text,encoding='utf-8')
     citation=root/'CITATION.cff'
     if citation.exists():
-        text=re.sub(r'(?m)^version:[^\n]*',f'version: {version}',citation.read_text())
+        text=re.sub(r'(?m)^version:[^\n]*',f'version: {version}',citation.read_text(encoding='utf-8'))
         if changed:text=re.sub(r'(?m)^date-released:[^\n]*',f'date-released: {datetime.datetime.now(datetime.timezone.utc).date().isoformat()}',text)
-        citation.write_text(text)
+        citation.write_text(text,encoding='utf-8')
     if fingerprint(root)!=source:raise ValueError('Version preparation unexpectedly changed release source inputs.')
     write_json(root/STATE,{'format':1,'version':version,'build':build,'fingerprint':source})
     return {'version':version,'build':build,'changed':changed,'fingerprint':source}
 
 
 def check(root=ROOT):
-    root=Path(root);agent_manifests(root,check_only=True);state=json.loads((root/STATE).read_text());version=state['version'];parts(version)
+    root=Path(root);agent_manifests(root,check_only=True);state=json.loads((root/STATE).read_text(encoding='utf-8'));version=state['version'];parts(version)
     for name in ['package.json','package-lock.json','native/desktop/runtime/package.json']:
         p=root/name
         if not p.exists():continue
-        value=json.loads(p.read_text())
+        value=json.loads(p.read_text(encoding='utf-8'))
         if value.get('version')!=version:raise ValueError('Version mismatch: '+name)
         if name=='package-lock.json'and value.get('packages',{}).get('',{}).get('version',version)!=version:raise ValueError('Lockfile root version differs.')
     apple=root/'native/apple/project.yml'
-    if apple.exists()and not re.search(r'MARKETING_VERSION:\s*"?'+re.escape(version)+r'"?(?:\n|$)',apple.read_text()):raise ValueError('Apple marketing version differs.')
-    if apple.exists()and not re.search(r'CURRENT_PROJECT_VERSION:\s*'+str(state['build'])+r'(?:\n|$)',apple.read_text()):raise ValueError('Apple build counter differs.')
+    if apple.exists()and not re.search(r'MARKETING_VERSION:\s*"?'+re.escape(version)+r'"?(?:\n|$)',apple.read_text(encoding='utf-8')):raise ValueError('Apple marketing version differs.')
+    if apple.exists()and not re.search(r'CURRENT_PROJECT_VERSION:\s*'+str(state['build'])+r'(?:\n|$)',apple.read_text(encoding='utf-8')):raise ValueError('Apple build counter differs.')
     for name in PLUGIN_FILES:
-        if(root/name).exists()and json.loads((root/name).read_text()).get('version')!=version:raise ValueError('Plugin version mismatch: '+name)
+        if(root/name).exists()and json.loads((root/name).read_text(encoding='utf-8')).get('version')!=version:raise ValueError('Plugin version mismatch: '+name)
     if(root/MARKETPLACE).exists():
-        for plugin in json.loads((root/MARKETPLACE).read_text()).get('plugins',[]):
+        for plugin in json.loads((root/MARKETPLACE).read_text(encoding='utf-8')).get('plugins',[]):
             if plugin.get('name')=='bookwiz'and plugin.get('version')!=version:raise ValueError('Marketplace plugin version differs.')
-    if(root/SKILL).exists()and not re.search(r'(?m)^  version:\s*"?'+re.escape(version)+r'"?\s*$',(root/SKILL).read_text()):raise ValueError('Skill metadata version differs.')
+    if(root/SKILL).exists()and not re.search(r'(?m)^  version:\s*"?'+re.escape(version)+r'"?\s*$',(root/SKILL).read_text(encoding='utf-8')):raise ValueError('Skill metadata version differs.')
     if state.get('fingerprint')!=fingerprint(root):raise ValueError('Release source changed. Run the central Refresh source archives workflow to prepare its next version.')
     return state
 

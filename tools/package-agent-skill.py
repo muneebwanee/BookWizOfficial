@@ -30,10 +30,10 @@ def bundle_files(root=ROOT, source_commit=None, source_fingerprint=None):
     payload['LICENSE'] = (folder / 'LICENSE').read_bytes()
     for name in ['BWNCL-1.0.txt', 'CC-BY-4.0.txt']:
         payload['licenses/' + name] = (folder / 'licenses' / name).read_bytes()
-    readme = (folder / 'BUNDLE-README.md').read_text().replace('(references/', '(skills/bookwiz/references/').replace('(SKILL.md)', '(skills/bookwiz/SKILL.md)')
+    readme = (folder / 'BUNDLE-README.md').read_text(encoding='utf-8').replace('(references/', '(skills/bookwiz/references/').replace('(SKILL.md)', '(skills/bookwiz/SKILL.md)')
     payload['README.md'] = readme.encode()
     version = json.loads(payload['plugin.json'])['version']
-    if (root / 'package.json').is_file() and json.loads((root / 'package.json').read_text())['version'] != version:
+    if (root / 'package.json').is_file() and json.loads((root / 'package.json').read_text(encoding='utf-8'))['version'] != version:
         raise ValueError('Agent bundle version differs from the application. Prepare the shared release version first.')
     for name in MANIFESTS:
         value = json.loads(payload[name])
@@ -45,7 +45,7 @@ def bundle_files(root=ROOT, source_commit=None, source_fingerprint=None):
     except (OSError, subprocess.CalledProcessError): base_commit = None; modified = False
     commit = source_commit or (base_commit if not modified else None)
     if commit is not None and not re.fullmatch(r'[0-9a-f]{40}', commit): raise ValueError('Source commit must be a complete lowercase Git SHA.')
-    if source_fingerprint is None and not modified and (root / 'release-state.json').is_file(): source_fingerprint = json.loads((root / 'release-state.json').read_text()).get('fingerprint')
+    if source_fingerprint is None and not modified and (root / 'release-state.json').is_file(): source_fingerprint = json.loads((root / 'release-state.json').read_text(encoding='utf-8')).get('fingerprint')
     if source_fingerprint is not None and not re.fullmatch(r'[0-9a-f]{64}', source_fingerprint): raise ValueError('Source fingerprint must be a SHA-256 digest.')
     manifest = {'format': 1, 'name': 'bookwiz', 'bundleVersion': version, 'sourceCommit': commit, 'baseCommit': base_commit, 'workingTreeModified': modified, 'sourceFingerprint': source_fingerprint, 'source': 'https://github.com/muneebwanee/BookWizOfficial', 'codeLicense': 'BWNCL-1.0', 'contentLicense': 'CC-BY-4.0', 'files': {n: hashlib.sha256(d).hexdigest() for n, d in sorted(payload.items())}}
     payload['MANIFEST.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
@@ -60,7 +60,7 @@ def package(output, root=ROOT, check=False, source_commit=None, source_fingerpri
             for name, data in payload.items():
                 if archive.read(name) != data: raise ValueError('Stale bundle entry: ' + name)
         expected = hashlib.sha256(output.read_bytes()).hexdigest() + '  ' + output.name + '\n'
-        if output.with_suffix(output.suffix + '.sha256').read_text() != expected: raise ValueError('Bundle checksum is stale.')
+        if output.with_suffix(output.suffix + '.sha256').read_text(encoding='utf-8') != expected: raise ValueError('Bundle checksum is stale.')
         return {'output': str(output), 'files': len(payload), 'status': 'current'}
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
@@ -70,7 +70,7 @@ def package(output, root=ROOT, check=False, source_commit=None, source_fingerpri
     output.chmod(0o644)
     if zipfile.ZipFile(output).testzip(): raise ValueError('The completed bundle failed its CRC check.')
     sha = hashlib.sha256(output.read_bytes()).hexdigest()
-    output.with_suffix(output.suffix + '.sha256').write_text(sha + '  ' + output.name + '\n')
+    output.with_suffix(output.suffix + '.sha256').write_text(sha + '  ' + output.name + '\n', encoding='utf-8', newline='\n')
     return {'output': str(output), 'files': len(payload), 'bytes': output.stat().st_size, 'sha256': sha}
 
 

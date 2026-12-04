@@ -33,12 +33,12 @@ def repository_files(root=ROOT):
 def source_commit(root=ROOT):
     try:return subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,stderr=subprocess.DEVNULL).decode().strip()
     except (subprocess.CalledProcessError,FileNotFoundError):
-        try:return json.loads((root/'SOURCE-MANIFEST.json').read_text()).get('base_commit')
+        try:return json.loads((root/'SOURCE-MANIFEST.json').read_text(encoding='utf-8')).get('base_commit')
         except (OSError,json.JSONDecodeError):return None
 
 def readme(target,spec,root=ROOT):
     source='docs/platforms/'+target+'.md'
-    return relocate_markdown_links((root/source).read_text(),source,'README.md')
+    return relocate_markdown_links((root/source).read_text(encoding='utf-8'),source,'README.md')
 
 def relocate_markdown_links(text,source,destination):
     def target(href,image=False):
@@ -121,11 +121,11 @@ def package_platforms(targets,output,root=ROOT):
         kit_files[target+'/README.md']=files['README.md']
         created.extend([output/zipname,output/workflow,output/readmename])
         print(target+': '+zipname+' + '+workflow+' ('+str((output/zipname).stat().st_size)+' bytes)')
-    guide=(root/SOURCE_GUIDE_FILE).read_text()
+    guide=(root/SOURCE_GUIDE_FILE).read_text(encoding='utf-8')
     guide=re.sub(r'\]\((?!(?:[A-Za-z][A-Za-z0-9+.-]*:|#))([^)]+)\)',lambda match:'](https://github.com/muneebwanee/BookWizOfficial/blob/HEAD/'+posixpath.normpath('docs/'+match[1])+')',guide).encode()
     (output/'README.md').write_bytes(guide);kit_files['README.md']=guide
     sums=''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n'for p in created)
-    (output/'SHA256SUMS.txt').write_text(sums);kit_files['SHA256SUMS.txt']=''.join(hashlib.sha256(data).hexdigest()+'  '+name+'\n'for name,data in sorted(kit_files.items())).encode()
+    (output/'SHA256SUMS.txt').write_text(sums,encoding='utf-8',newline='\n');kit_files['SHA256SUMS.txt']=''.join(hashlib.sha256(data).hexdigest()+'  '+name+'\n'for name,data in sorted(kit_files.items())).encode()
     make_zip(output/'BookWiz-platform-sources.zip',kit_files)
     return created
 
