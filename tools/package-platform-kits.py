@@ -16,7 +16,7 @@ PLATFORMS={
 }
 ROOT_FILES=['release-state.json','CITATION.cff','DESIGN.md','PRODUCT.md','package.json','package-lock.json','LICENSE','README.md','CONTRIBUTING.md','PRIVACY.md','TERMS.md','SUPPORT.md','THIRD_PARTY_NOTICES','CHANGELOG.md','.gitignore','.gitattributes']
 AGENT_ROOT_FILES=['plugin.json']
-COMMON_TOOLS=['sync-agent-manifests.py','voice-studio.py','preview.mjs','generate-brand.py','build-effects.mjs','package-agent-skill.py','install-agent-skill.py','publish-current-release.mjs','collect-release-artifacts.py','release-version.py','dispatch-releases.py','sync-source-archives.py','prepare-build-source.py','sync-pdf-assets.mjs','prepare-native.mjs','latex-service.mjs','latex-engine.mjs','version-cache.mjs','ci-release.mjs','check-source.mjs','package-platform-kits.py']
+COMMON_TOOLS=['sync-agent-manifests.py','voice-studio.py','preview.mjs','generate-brand.py','build-effects.mjs','package-agent-skill.py','install-agent-skill.py','publish-current-release.mjs','collect-release-artifacts.py','release-version.py','dispatch-releases.py','sync-source-archives.py','prepare-build-source.py','sync-pdf-assets.mjs','sync-neural-voice.mjs','prepare-native.mjs','latex-service.mjs','latex-engine.mjs','version-cache.mjs','ci-release.mjs','check-source.mjs','package-platform-kits.py']
 IGNORED_NATIVE=['native/desktop/runtime/web/','native/desktop/runtime/latex-engine.mjs','native/desktop/runtime/local-services.mjs','native/android/app/src/main/assets/web/','native/apple/iOS/Web/']
 
 def repository_files(root=ROOT):
