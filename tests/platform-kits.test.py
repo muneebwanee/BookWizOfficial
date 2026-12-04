@@ -1,9 +1,42 @@
 """Verify source archives and build definitions, target isolation, manifests and regeneration."""
 import hashlib,importlib.util,json,pathlib,posixpath,re,subprocess,tempfile,unittest,zipfile
+from unittest.mock import patch
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('kits',ROOT/'tools/package-platform-kits.py');kits=importlib.util.module_from_spec(spec);spec.loader.exec_module(kits)
+spec=importlib.util.spec_from_file_location('agent_package',ROOT/'tools/package-agent-skill.py');agent_package=importlib.util.module_from_spec(spec);spec.loader.exec_module(agent_package)
+
+path_open=pathlib.Path.open
+def windows_ansi_open(path,mode='r',buffering=-1,encoding=None,errors=None,newline=None):
+    # Path.read_text passes 'locale' for an omitted encoding on Python 3.12.
+    if 'b'not in mode and encoding in (None,'locale'):encoding='cp1252'
+    return path_open(path,mode,buffering,encoding,errors,newline)
 
 class PlatformKits(unittest.TestCase):
+    def test_platform_readmes_preserve_unicode_under_windows_ansi_defaults(self):
+        expected=kits.selected_files('windows')['README.md']
+        self.assertIn('·'.encode('utf-8'),expected)
+        with tempfile.TemporaryDirectory()as temp:
+            output=pathlib.Path(temp)
+            kits.package_platforms(['windows'],output/'utf8')
+            with patch.object(pathlib.Path,'open',windows_ansi_open):
+                files=kits.selected_files('windows')
+                self.assertEqual(files['README.md'],expected)
+                kits.package_platforms(['windows'],output/'ansi')
+            self.assertEqual((output/'ansi/README.md').read_bytes(),(output/'utf8/README.md').read_bytes())
+            self.assertEqual((output/'ansi/README-windows.md').read_bytes(),expected)
+
+    def test_agent_bundle_preserves_unicode_readme_and_checksum_under_windows_ansi_defaults(self):
+        expected=agent_package.bundle_files()['README.md']
+        self.assertIn('©'.encode('utf-8'),expected)
+        with tempfile.TemporaryDirectory()as temp:
+            output=pathlib.Path(temp)/'bookwiz-作品.zip'
+            with patch.object(pathlib.Path,'open',windows_ansi_open):
+                result=agent_package.package(output)
+                self.assertEqual(agent_package.package(output,check=True)['status'],'current')
+            with zipfile.ZipFile(output)as archive:
+                self.assertEqual(archive.read('README.md'),expected)
+            self.assertEqual(output.with_suffix('.zip.sha256').read_bytes(),(result['sha256']+'  '+output.name+'\n').encode('utf-8'))
+
     def test_portable_kits_keep_the_documented_preview_visual_and_agent_commands(self):
         for target in kits.PLATFORMS:
             with self.subTest(target=target):
@@ -37,7 +70,7 @@ class PlatformKits(unittest.TestCase):
                         linked=posixpath.normpath(posixpath.join(posixpath.dirname(name),href.split('#')[0]))
                         self.assertTrue(linked in files, f'{target}: {name} links to missing archive file {linked} ({href})')
                 studio=files['docs/STUDIO_README.md'].decode()
-                if 'screenshots/'in (ROOT/'README.md').read_text():
+                if 'screenshots/'in (ROOT/'README.md').read_text(encoding='utf-8'):
                     self.assertIn('https://github.com/muneebwanee/BookWizOfficial/blob/HEAD/screenshots/README.md',studio)
                     self.assertIn('https://raw.githubusercontent.com/muneebwanee/BookWizOfficial/HEAD/screenshots/',studio)
                 self.assertFalse(any(name.startswith('screenshots/')for name in files))
@@ -59,7 +92,7 @@ class PlatformKits(unittest.TestCase):
         for target in kits.PLATFORMS:
             with self.subTest(target=target),tempfile.TemporaryDirectory(prefix='bookwiz-pair-')as temp:
                 root=pathlib.Path(temp);files=kits.selected_files(target);source=root/('source-'+target+'.zip');kits.make_zip(source,files)
-                workflow=yaml.safe_load((ROOT/'packaging/github'/('build-'+target+'.yml')).read_text())
+                workflow=yaml.safe_load((ROOT/'packaging/github'/('build-'+target+'.yml')).read_text(encoding='utf-8'))
                 step=next(x for x in workflow['jobs']['build']['steps']if x.get('name')=='Verify the source archive')
                 subprocess.run(['bash','-c',step['run']],cwd=root,check=True,capture_output=True)
                 self.assertTrue((root/'bookwiz/package.json').is_file())
@@ -81,19 +114,19 @@ class PlatformKits(unittest.TestCase):
             (root/'dist/app.js').write_bytes(edited)
             snapshot=b'A retained snapshot is deliberately not a ZIP.'
             (root/'source-android.zip').write_bytes(snapshot)
-            workflow=yaml.safe_load((ROOT/'packaging/github/build-android.yml').read_text())
+            workflow=yaml.safe_load((ROOT/'packaging/github/build-android.yml').read_text(encoding='utf-8'))
             step=next(x for x in workflow['jobs']['build']['steps']if x.get('name')=='Verify the source archive')
             subprocess.run(['bash','-c',step['run']],cwd=root,check=True,capture_output=True)
             self.assertEqual((root/'bookwiz/dist/app.js').read_bytes(),edited)
             self.assertEqual((root/'source-android.zip').read_bytes(),snapshot)
-            manifest=json.loads((root/'bookwiz/SOURCE-MANIFEST.json').read_text())
+            manifest=json.loads((root/'bookwiz/SOURCE-MANIFEST.json').read_text(encoding='utf-8'))
             self.assertEqual(manifest['source_mode'],'repository')
             self.assertEqual(manifest['files']['dist/app.js'],hashlib.sha256(edited).hexdigest())
             self.assertFalse((root/'bookwiz/native/apple').exists())
 
     def test_corrupted_or_wrong_source_is_rejected_before_building(self):
         import yaml
-        workflow=yaml.safe_load((ROOT/'packaging/github/build-android.yml').read_text());step=next(x for x in workflow['jobs']['build']['steps']if x.get('name')=='Verify the source archive')
+        workflow=yaml.safe_load((ROOT/'packaging/github/build-android.yml').read_text(encoding='utf-8'));step=next(x for x in workflow['jobs']['build']['steps']if x.get('name')=='Verify the source archive')
         for scenario in ['wrong-target','corrupt','traversal']:
             with self.subTest(scenario=scenario),tempfile.TemporaryDirectory()as temp:
                 root=pathlib.Path(temp);files=kits.selected_files('web'if scenario=='wrong-target'else'android')
@@ -118,30 +151,30 @@ class PlatformKits(unittest.TestCase):
         import fnmatch,yaml
         for target,meta in kits.PLATFORMS.items():
             with self.subTest(target=target):
-                active=yaml.safe_load((ROOT/'.github/workflows'/('build-'+target+'.yml')).read_text())
-                template=yaml.safe_load((ROOT/'packaging/github'/('build-'+target+'.yml')).read_text())
+                active=yaml.safe_load((ROOT/'.github/workflows'/('build-'+target+'.yml')).read_text(encoding='utf-8'))
+                template=yaml.safe_load((ROOT/'packaging/github'/('build-'+target+'.yml')).read_text(encoding='utf-8'))
                 self.assertEqual(active,template)
                 paths=active['on']['push']['paths']
                 self.assertIn('source-'+target+'.zip',paths)
                 self.assertEqual(active['jobs']['build']['needs'],'source-mode')
-                central=yaml.safe_load((ROOT/'.github/workflows/sync-source-archives.yml').read_text())
+                central=yaml.safe_load((ROOT/'.github/workflows/sync-source-archives.yml').read_text(encoding='utf-8'))
                 for name in ['dist/app.js','tools/release-version.py','docs/WIDGETS.md','package.json']:
                     self.assertTrue(any(fnmatch.fnmatchcase(name,p)for p in central['on']['push']['paths']if not p.startswith('!')),(target,name))
                 mode=active['jobs']['source-mode']['steps'][-1]['run']
                 with tempfile.TemporaryDirectory()as temp:
-                    root=pathlib.Path(temp);(root/'tools').mkdir();[(root/'native'/n).mkdir(parents=True,exist_ok=True)for n in ['android','apple','desktop']];(root/'package.json').write_text('{}');(root/'tools/prepare-build-source.py').write_text('')
+                    root=pathlib.Path(temp);(root/'tools').mkdir();[(root/'native'/n).mkdir(parents=True,exist_ok=True)for n in ['android','apple','desktop']];(root/'package.json').write_text('{}',encoding='utf-8');(root/'tools/prepare-build-source.py').write_text('',encoding='utf-8')
                     import os
                     output=root/'output'
                     subprocess.run(['bash','-c',mode],cwd=root,env={**os.environ,'GITHUB_OUTPUT':str(output),'BOOKWIZ_EVENT':'push','BOOKWIZ_REF_TYPE':'branch'},check=True,capture_output=True)
-                    self.assertEqual(dict(line.split('=',1)for line in output.read_text().splitlines()),{'build':'false','combined':'true'})
+                    self.assertEqual(dict(line.split('=',1)for line in output.read_text(encoding='utf-8').splitlines()),{'build':'false','combined':'true'})
                     output.unlink();subprocess.run(['bash','-c',mode],cwd=root,env={**os.environ,'GITHUB_OUTPUT':str(output),'BOOKWIZ_EVENT':'workflow_dispatch','BOOKWIZ_REF_TYPE':'tag'},check=True,capture_output=True)
-                    self.assertEqual(dict(line.split('=',1)for line in output.read_text().splitlines()),{'build':'true','combined':'true'})
+                    self.assertEqual(dict(line.split('=',1)for line in output.read_text(encoding='utf-8').splitlines()),{'build':'true','combined':'true'})
                 self.assertIn('workflow_dispatch',active['on'])
                 self.assertIn('default_branch',active['jobs']['build']['if'])
 
     def test_archive_automation_follows_trusted_bot_jobs_without_following_itself(self):
         import yaml
-        workflow=yaml.safe_load((ROOT/'.github/workflows/sync-source-archives.yml').read_text())
+        workflow=yaml.safe_load((ROOT/'.github/workflows/sync-source-archives.yml').read_text(encoding='utf-8'))
         self.assertEqual(workflow['permissions']['contents'],'write');self.assertEqual(workflow['permissions']['actions'],'write')
         self.assertEqual(set(workflow['on']['workflow_run']['workflows']),{'Star history','Add full source'})
         self.assertNotIn(workflow['name'],workflow['on']['workflow_run']['workflows'])

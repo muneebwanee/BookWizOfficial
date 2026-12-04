@@ -13,6 +13,19 @@ def fixture(root):
  (root/'CITATION.cff').write_text('version: 1.0.0\ndate-released: 2026-01-01\n');(root/'dist').mkdir();(root/'dist/app.js').write_text('export const text="current";')
 
 class VersionTests(unittest.TestCase):
+ def test_metadata_preparation_and_check_use_utf8_with_a_windows_default_encoding(self):
+  from unittest.mock import patch
+  with tempfile.TemporaryDirectory()as temp:
+   root=Path(temp);fixture(root)
+   package=root/'package.json';value=json.loads(package.read_text(encoding='utf-8'));value['description']='A writer’s room — مرحبا';package.write_text(json.dumps(value,ensure_ascii=False),encoding='utf-8')
+   skill=root/'skills/bookwiz/SKILL.md';skill.parent.mkdir(parents=True);skill.write_text('---\nmetadata:\n  version: "1.0.0"\n---\n“I have an idea” — مرحبا\n',encoding='utf-8')
+   read_text=Path.read_text;write_text=Path.write_text
+   def legacy_read(path,encoding=None,errors=None):return read_text(path,encoding=encoding or 'cp1252',errors=errors)
+   def legacy_write(path,data,encoding=None,errors=None,newline=None):return write_text(path,data,encoding=encoding or 'cp1252',errors=errors,newline=newline)
+   with patch.object(Path,'read_text',legacy_read),patch.object(Path,'write_text',legacy_write):
+    prepared=version.prepare(root);self.assertEqual(prepared['version'],'1.0.1');version.check(root);self.assertFalse(version.prepare(root)['changed'])
+   self.assertIn('“I have an idea” — مرحبا',skill.read_text(encoding='utf-8'))
+   self.assertEqual(json.loads(package.read_text(encoding='utf-8'))['description'],'A writer’s room — مرحبا')
  def test_visible_templates_restore_omitted_hidden_manifests_before_fingerprinting(self):
   import shutil
   with tempfile.TemporaryDirectory()as temp:
