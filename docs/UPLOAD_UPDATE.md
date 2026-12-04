@@ -33,3 +33,11 @@ After the complete commit, inspect these Actions runs:
 The previous published release remains available until the replacement finishes. A green source check does not mean all native builds have finished. If files were uploaded in separate commits, earlier failed or cancelled runs remain in Actions history; evaluate the runs for the final complete commit and its prepared version tag.
 
 Locally, run `npm run sync:agents`, `npm run check:version`, `npm run check`, `npm test`, `npm run check:agent` and `npm run check:archives` after version/source preparation. If the source changed after preparation, let the central workflow prepare the next version rather than manually editing hashes or tags.
+
+## Book preview and in-app voice update
+
+The preview/voice update ZIP contains only changed and new source files at their repository paths. Include the whole `dist/vendor/phonon-tts/` directory: its worker, JavaScript, WASM and licence files are required together. There are no model weights, API keys, `node_modules` or new hidden workflow replacements in this particular update. No files need deleting. The existing hidden workflows and plugin manifests must remain in the repository.
+
+Upload the extracted files, not the ZIP. GitHub's central **Refresh source archives** workflow prepares the next shared patch version, restores agent manifests, refreshes the eight source ZIPs and dispatches native builds. Do not copy an old prepared version or source ZIP over its generated commit. Android/iOS preview fixes take effect after installing the newly built app; uploading source cannot modify an already installed binary.
+
+For local setup, use `npm ci --ignore-scripts`, `npm run check` and `npm test`. No new npm or Python package is required for in-app speech; the pinned browser runtime is bundled. Run `npm run preview` and visit its `index.html` route for the working app; `preview.html` is the isolated developer tour. Open a book, then **Listen**. Load the local voice once, or connect an OpenAI API key for cloud speech. See [Voice studio](VOICE_STUDIO.md) for exports and limits.

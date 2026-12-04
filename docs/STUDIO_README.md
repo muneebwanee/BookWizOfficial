@@ -60,7 +60,7 @@ Three original reading samples are included. Read them, edit them, or clear a sp
 
 ## See the room before you settle in
 
-**Preview studio** opens a separate window inside BookWiz. Inspect the real library, writing editor, Draft Flow, covers, proofs, model hub and settings at phone, tablet and desktop sizes. Switch between ten palettes and five control styles, inspect the refined brand assets and play the short motion studies. Its sample library uses separate memory storage; your books and saved connections stay in the writing room.
+**The developer preview** runs at `preview.html` through `npm run preview`. Inspect the real library, writing editor, Draft Flow, covers, proofs, model hub and settings at phone, tablet and desktop sizes. Switch between ten palettes and five control styles, inspect the refined brand assets and play the short motion studies. Its sample library uses separate memory storage. In the app, **Preview book** shows your manuscript; the developer tour is kept outside the writing navigation.
 
 [Open the preview guide →](PREVIEW_STUDIO.md) · [Identity and artwork →](BRAND.md)
 

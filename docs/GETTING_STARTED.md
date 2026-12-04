@@ -31,7 +31,7 @@ On a phone, use the chapter selector to move between pages. **Book → Chapter o
 
 Undo/redo covers recent text and title edits during the session. Saved Versions offer longer-lived recovery. A restore keeps the current page first, within the retained-version budget.
 
-Use **Preview studio** from the navigation when you want to try layouts and themes without changing the working library. It opens sample pages in a separate window, with size controls, brand artwork and motion studies. [Preview controls](PREVIEW_STUDIO.md) explain what is available.
+Use **Book → Preview book** to inspect your manuscript. **Listen** opens Voice studio for device voices, optional local English neural speech or your OpenAI connection. The separate [developer preview](PREVIEW_STUDIO.md) at `preview.html` is a sample design tour; it stays outside the writing navigation.
 
 ## Keep a copy
 

@@ -1,6 +1,8 @@
 # A window into your writing room
 
-Choose **Preview studio** in BookWiz's navigation, or find it with **Ctrl/⌘ K**. The window contains the actual app with a separate sample library. Closing the preview returns to your working page.
+This is the optional developer design tour, available at `preview.html` through the local preview server below. It is no longer in the app's writing navigation. To preview your own manuscript, use **Book → Preview book** (or **Book tools → Preview book** on desktop).
+
+The design tour contains the actual app with a separate sample library. It is useful for inspecting layouts, identity and motion without changing your books.
 
 ## See it at the right size
 
