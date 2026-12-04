@@ -8,6 +8,11 @@ TARGETS=['android','ios','watchos','tvos','windows','macos','linux','web']
 def definition(target):return yaml.safe_load((ROOT/'.github/workflows'/('build-'+target+'.yml')).read_text())
 def python_body(block):return '\n'.join(block.splitlines()[1:-1])
 class PublicationQueue(unittest.TestCase):
+ def test_apple_builds_use_the_explicit_intel_runner_pool(self):
+  for target in ['ios','watchos','tvos','macos']:
+   self.assertEqual(definition(target)['jobs']['build']['runs-on'],'macos-15-intel')
+   self.assertEqual(definition(target)['jobs']['build']['env']['DEVELOPER_DIR'],'/Applications/Xcode_26.2.app/Contents/Developer')
+
  def test_every_platform_explicitly_dispatches_the_default_branch_publisher(self):
   for target in TARGETS:
    with self.subTest(target=target):

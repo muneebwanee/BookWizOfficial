@@ -1,4 +1,5 @@
 """All-platform artifact readiness and extraction checks. BWNCL-1.0."""
+import http.client
 import base64,hashlib,importlib.util,io,json,shutil,tempfile,unittest,zipfile
 from unittest.mock import patch
 from pathlib import Path
@@ -10,6 +11,20 @@ def archive(files):
   for name,value in files.items():z.writestr(name,value)
  return data.getvalue()
 class Artifacts(unittest.TestCase):
+ def test_api_reads_retry_disconnects_but_not_permission_errors(self):
+  from unittest.mock import MagicMock
+  reply=MagicMock();reply.__enter__.return_value.read.return_value=b'{"ok":true}'
+  get=collector.api_client('owner/repo','private-test-token')
+  with patch('urllib.request.urlopen',side_effect=[http.client.RemoteDisconnected('closed'),reply])as send,patch.object(collector.time,'sleep')as pause:
+   self.assertEqual(get('/actions/runs'),{'ok':True});self.assertEqual(send.call_count,2);pause.assert_called_once_with(1)
+  denied=collector.urllib.error.HTTPError('https://api.github.com',403,'Forbidden',None,None)
+  with patch('urllib.request.urlopen',side_effect=denied)as send,patch.object(collector.time,'sleep')as pause:
+   with self.assertRaises(collector.urllib.error.HTTPError):get('/actions/runs')
+   self.assertEqual(send.call_count,1);pause.assert_not_called()
+  with patch('urllib.request.urlopen',side_effect=http.client.RemoteDisconnected('closed'))as send,patch.object(collector.time,'sleep'):
+   with self.assertRaises(http.client.RemoteDisconnected):get('/actions/runs')
+   self.assertEqual(send.call_count,3)
+
  def test_tag_source_identity_accepts_bot_only_heads_and_blocks_source_drift(self):
   state={'version':'1.0.17','build':31,'fingerprint':'f'*64};requests=[]
   def reply(value):
