@@ -61,9 +61,15 @@ final class StudioController: UIViewController, WKNavigationDelegate, WKUIDelega
     }
     private func showError(_ message:String) { let alert=UIAlertController(title:"Open BookWiz",message:message+" Your saved writing remains on this device.",preferredStyle:.alert);alert.addAction(UIAlertAction(title:"Try again",style:.default){[weak self]_ in self?.server?.stop();self?.startServer()});present(alert,animated:true) }
     func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!) { deliverNotes();deliverWidgetAction() }
+    private func isStudioInlineFrame(_ action:WKNavigationAction)->Bool {
+        let url=action.request.url?.absoluteString
+        let source=action.sourceFrame.securityOrigin
+        // A srcdoc proof inherits its creator's origin and remains a subframe.
+        return action.targetFrame?.isMainFrame == false && (url=="about:blank" || url=="about:srcdoc") && source.protocol=="http" && source.host=="127.0.0.1" && source.port==4318 && web.url?.scheme=="http" && web.url?.host=="127.0.0.1" && web.url?.port==4318
+    }
     func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void) {
         guard let url=action.request.url else{decisionHandler(.cancel);return}
-        if url.scheme=="http" && url.host=="127.0.0.1" && url.port==4318 {decisionHandler(.allow)} else {if action.navigationType == .linkActivated {openExternal(url)};decisionHandler(.cancel)}
+        if url.scheme=="http" && url.host=="127.0.0.1" && url.port==4318 || isStudioInlineFrame(action) {decisionHandler(.allow)} else {if action.navigationType == .linkActivated {openExternal(url)};decisionHandler(.cancel)}
     }
     func webView(_ webView:WKWebView,createWebViewWith config:WKWebViewConfiguration,for action:WKNavigationAction,windowFeatures:WKWindowFeatures)->WKWebView? {if let url=action.request.url {openExternal(url)};return nil}
     private func openExternal(_ url:URL) {
