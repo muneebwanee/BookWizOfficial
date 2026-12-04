@@ -45,3 +45,7 @@ For local setup, use `npm ci --ignore-scripts`, `npm run check` and `npm test`. 
 ## Voice-worker checksum repair
 
 If Source checks or platform builds stop with `Neural voice vendor file changed: .../workerHelpers.js`, apply the complete checksum-repair update in one commit. Git converted upstream CRLF text to LF; the corrected verifier records both original upstream hashes and canonical text hashes. It still rejects executable changes and requires exact WebAssembly bytes. Do not edit checksums by hand or disable the check. No hidden workflow replacement or manual version edit is required for this repair; the existing central workflow prepares the next version and refreshes source archives.
+
+## Platform test-layout repair
+
+If Source checks pass but platform jobs stop with `ENOENT` in `tests/native-proof-navigation.test.mjs`, upload the platform-test repair together. Platform packages deliberately contain only their selected native host. The test now skips only hosts excluded by a valid source manifest and still fails when a selected host is missing. Packaging regressions exercise all eight real platform selections so full-repository checks cover this build-layout difference too. No workflow replacement, dependency update or file deletion is required; the central workflow prepares the next release version after upload.
