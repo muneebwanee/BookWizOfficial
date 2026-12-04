@@ -21,6 +21,8 @@ import java.util.*;
 public final class MainActivity extends Activity {
  static boolean foreground=false;
  private static final String ORIGIN="https://bookwiz.local";
+ // Inline proofs inherit the studio origin; they must never replace its main frame.
+ private static boolean isStudioInlineFrame(String url,boolean mainFrame,String topUrl){return !mainFrame&&("about:blank".equals(url)||"about:srcdoc".equals(url))&&topUrl!=null&&topUrl.startsWith(ORIGIN+"/");}
  private static final int SAVE=41,UPLOAD=42,OPEN_BACKUP=43;
  private final android.util.LruCache<String,byte[]> assetCache=new android.util.LruCache<String,byte[]>(24*1024*1024){@Override protected int sizeOf(String key,byte[] value){return value.length;}};
  private WebView web; private ValueCallback<Uri[]> upload;
@@ -34,7 +36,7 @@ public final class MainActivity extends Activity {
    @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap icon){studioReady=false;}
    @Override public void onPageFinished(WebView view,String url){deliverWidgetAction();}
    @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){Uri u=request.getUrl();if(!u.getScheme().equals("https")||!u.getHost().equals("bookwiz.local"))return null;String path=u.getPath();if(path==null||path.equals("/"))path="/index.html";if(path.contains(".."))return response("text/plain",404,new ByteArrayInputStream(new byte[0]));try{byte[] cached=assetCache.get(path);if(cached==null){cached=readAll(getAssets().open("web"+path));assetCache.put(path,cached);}InputStream input=new ByteArrayInputStream(cached);if(path.equals("/index.html")){String html=new String(readAll(input),"UTF-8");html=html.replace("<head>","<head><script>"+bridge+"</script>");input=new ByteArrayInputStream(html.getBytes("UTF-8"));}return response(mime(path),200,input);}catch(Exception e){return response("text/plain",404,new ByteArrayInputStream(new byte[0]));}}
-   @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){String url=request.getUrl().toString();if(url.startsWith(ORIGIN+"/"))return false;if(request.hasGesture())openExternal(url);return true;}
+   @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){String url=request.getUrl().toString();if(url.startsWith(ORIGIN+"/")||isStudioInlineFrame(url,request.isForMainFrame(),view.getUrl()))return false;if(request.hasGesture())openExternal(url);return true;}
    @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error){if(request.isForMainFrame())new AlertDialog.Builder(MainActivity.this).setTitle("Open BookWiz").setMessage("The local studio could not open. Your saved work remains on this device.").setPositiveButton("Try again",(d,w)->web.loadUrl(ORIGIN+"/index.html")).show();}
   });
   web.setWebChromeClient(new WebChromeClient(){
