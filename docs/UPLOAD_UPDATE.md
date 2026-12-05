@@ -53,3 +53,20 @@ If Source checks pass but platform jobs stop with `ENOENT` in `tests/native-proo
 ## Hosted Apple runners and transient collection failures
 
 The Apple workflow update selects `macos-15-intel` with the documented Xcode 26.2 installation to avoid the macOS ARM runner capacity failure reported by GitHub while retaining modern Apple SDKs. It retains universal Mac output and the existing Apple targets. Replace all four actual `.github/workflows/build-*.yml` files supplied in this update along with their visible `packaging/github/` copies. The collector retries temporary connection failures up to three times without retrying permission failures or forwarding API credentials to artifact storage. Publication still requires all eight successful builds. A green waiting publisher run does not mean a release was published.
+
+## Listening, saved productions and creator update
+
+Upload all files from the latest creator update ZIP together, preserving their repository paths. Include the new job manager and production-library modules, the changed media renderer, application controls, styles, tests and documentation. No new npm or Python package is required for the in-app flow. Keep the existing hidden workflows and plugin files; this feature update does not require replacing them or manually changing version fields. The central release workflow prepares the next shared version and rebuilds source and app packages.
+
+After installing or opening the updated app, use **Listen** for reading, **Create** for narration/video jobs and **Saved** to revisit finished work. Return to writing without stopping the player or production queue. Download important productions: these local media files are separate from ordinary book JSON backups, and operating-system suspension can interrupt unfinished jobs. See [the listening and creation guide](VOICE_STUDIO.md) for setup, combining chapters, exports and storage limits.
+
+### Hidden Apple workflow files in this update
+
+The four actual workflow files must match the visible copies already uploaded to GitHub. If your uploader hides dotfolders, use these editor links and paste the corresponding file from `packaging/github/`:
+
+- [iPhone and iPad workflow](https://github.com/muneebwanee/BookWizOfficial/edit/master/.github/workflows/build-ios.yml): `packaging/github/build-ios.yml`
+- [Watch companion workflow](https://github.com/muneebwanee/BookWizOfficial/edit/master/.github/workflows/build-watchos.yml): `packaging/github/build-watchos.yml`
+- [Apple TV workflow](https://github.com/muneebwanee/BookWizOfficial/edit/master/.github/workflows/build-tvos.yml): `packaging/github/build-tvos.yml`
+- [Mac workflow](https://github.com/muneebwanee/BookWizOfficial/edit/master/.github/workflows/build-macos.yml): `packaging/github/build-macos.yml`
+
+Keep the original file paths. No files need deleting. The central release workflow updates versions, source ZIPs and the agent bundle after the full upload; do not overwrite its prepared metadata with an older ZIP.
