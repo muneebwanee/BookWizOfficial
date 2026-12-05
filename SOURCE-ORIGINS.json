@@ -5,51 +5,51 @@
   "archives": {
     "android": {
       "archive": "source-android.zip",
-      "sha256": "6cda580ca18906f20844678e0b1a19d42fdd7267301b6a2a7da1b51fccb1130a",
-      "files": 779,
-      "version": "1.0.56"
+      "sha256": "1426e5126eae72d40a9338908febed54c4aa1156f1ef27bc2639a33cd70a27b3",
+      "files": 781,
+      "version": "1.0.57"
     },
     "ios": {
       "archive": "source-ios.zip",
-      "sha256": "8b2a7d22dc9f4800e46c8e494eb4505a40d0615bed5bae9f690ec60befaca6f1",
-      "files": 773,
-      "version": "1.0.56"
+      "sha256": "342387f39a93cfdc18eae97552e02ffaf27ffcee3b1dd6dfadbe21eac22c12b3",
+      "files": 775,
+      "version": "1.0.57"
     },
     "watchos": {
       "archive": "source-watchos.zip",
-      "sha256": "33aeb87f6cd2e595629a070dd31b7d31ee19192aea166da059813cc272a0bea4",
-      "files": 773,
-      "version": "1.0.56"
+      "sha256": "0ab531db53ae0cb9ab0694703e24732cdb029cd534698b3b4dd4d3926b7f89aa",
+      "files": 775,
+      "version": "1.0.57"
     },
     "tvos": {
       "archive": "source-tvos.zip",
-      "sha256": "649d1eec41f9b1852bda3b889d1944463913866a4bc310612702e0a60949df02",
-      "files": 773,
-      "version": "1.0.56"
+      "sha256": "44722216308ebc9549bcde4e04915119ebc507f5ba7995c3d96ac65ba1bc263e",
+      "files": 775,
+      "version": "1.0.57"
     },
     "windows": {
       "archive": "source-windows.zip",
-      "sha256": "933a6e76c3e684046f2f023f92c529cd7cd4d2df89b7fb7d4b4bc4b4edadadae",
-      "files": 735,
-      "version": "1.0.56"
+      "sha256": "eed0625a5949f8677f20624c697124650807f6d0f4276658fe2377ad329cb6a6",
+      "files": 737,
+      "version": "1.0.57"
     },
     "macos": {
       "archive": "source-macos.zip",
-      "sha256": "ed372371b212b3b679f5973a343b4da5edd060f33052a2af5e8881743af50dab",
-      "files": 735,
-      "version": "1.0.56"
+      "sha256": "793805c0dcf098646741090e75477842a6ed5b645721cb99d85cb17057372dd6",
+      "files": 737,
+      "version": "1.0.57"
     },
     "linux": {
       "archive": "source-linux.zip",
-      "sha256": "7a93c1cb747de778ab2b7e15a139f2d15b6dd54eab9f7b2d42fac60acbdceb08",
-      "files": 735,
-      "version": "1.0.56"
+      "sha256": "2400646a68aba78cee6eb0ba39876540c7c761cfc9cc69e6a6791174e2d8318c",
+      "files": 737,
+      "version": "1.0.57"
     },
     "web": {
       "archive": "source-web.zip",
-      "sha256": "6f02944d8bbfd9620a736dd0cbfc10c43d1dfdf1831f2d27e553d775bae8a828",
-      "files": 728,
-      "version": "1.0.56"
+      "sha256": "4b8dd51547f227602305267acee5c12d44b291a22f9755d26d54188b608fd984",
+      "files": 730,
+      "version": "1.0.57"
     }
   }
 }
