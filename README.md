@@ -176,6 +176,6 @@ If BookWiz earns a place on your desk, your support helps me keep building it. A
 
 ### Give your pages a voice
 
-[Voice studio](docs/VOICE_STUDIO.md) now reads your pages inside BookWiz. Choose installed device voices, private English neural narration with a one-time ~65 MB model download, or streamed OpenAI speech through your own API connection. Create WAV episodes, passage captions and themed caption videos with quiet original backgrounds. No Python helper is needed for the in-app workflow; the older computer helper remains optional.
+[Listen and create](docs/VOICE_STUDIO.md) turns your pages into speech while you keep writing. A compact player stays available across the app; the creation workspace previews themes and animations, queues audio/video jobs, and keeps finished productions in a local library. Arrange saved chapter audio into one caption film, or download WAV, captions and browser-supported video. Choose installed device voices, private English neural narration with a one-time ~65 MB model download, or OpenAI speech through your own API connection. No Python helper is needed for the in-app workflow. Keep the app running for unfinished jobs, and download important saved media.
 
 For browser uploads, follow [the update checklist](docs/UPLOAD_UPDATE.md). It includes direct editor links for the two release workflows and explains how visible templates restore the hidden agent manifests.

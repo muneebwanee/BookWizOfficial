@@ -12,6 +12,14 @@ What is new in the writing room.
 
 ---
 
+## Unreleased · A voice for your writing room
+
+- Separate simple Listen controls from the visual creation workspace and saved production library.
+- Keep playback controls available while writing and queue audio/video creation across in-app navigation, with progress, cancellation and completion alerts.
+- Store finished productions locally for replay and download; order saved chapter audio into a single caption film without repeating speech generation.
+- Add previewable themes, animation presets, aspect and text controls, the BookWiz mark and production credits that reflect local or cloud speech provenance.
+- Document storage limits, independent media downloads and the limits of background work when browsers or operating systems suspend the app.
+
 ## Next prepared release · Platform build tests
 
 - Run native proof navigation tests for the host actually included in each platform package, retaining failures for missing required source.
