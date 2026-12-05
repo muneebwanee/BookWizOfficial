@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {PCMPlayer,collectProduction,encodeWAV,productionCaptions,productionChunks,renderCaptionVideo,supportedCaptionVideoType,voiceMediaLimits} from '../dist/voice-media.js';
+import {PCMPlayer,collectProduction,encodeWAV,productionCaptions,productionChunks,renderCaptionVideo,supportedCaptionVideoType,voiceMediaLimits,combineProductions,drawCaptionPreview,videoThemes,videoAnimations} from '../dist/voice-media.js';
 
 const pcm=(seconds=1,sampleRate=8000,text='A passage.')=>({audio:new Float32Array(seconds*sampleRate).fill(.25),sampleRate,text});
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
@@ -49,8 +49,8 @@ test('late synthesis after Stop is discarded and abort returns without waiting f
 });
 
 test('production limits stop generation and stop the player before unbounded memory accumulates',async()=>{
- let stopped=false;await assert.rejects(collectProduction({text:'A passage.',maxDuration:.1,player:{token:0,stop(){stopped=true;}},generate:async()=>pcm(1)}),/10 minutes/);assert.equal(stopped,true);
- assert.equal(voiceMediaLimits.maxPCMBytes,64*1024*1024);assert.throws(()=>encodeWAV([pcm()],{rate:0}),/reading speed/);assert.throws(()=>encodeWAV([{audio:new Float32Array(10),sampleRate:0}]),/sample rate/);
+ let stopped=false;await assert.rejects(collectProduction({text:'A passage.',maxDuration:.1,player:{token:0,stop(){stopped=true;}},generate:async()=>pcm(1)}),/30 minutes/);assert.equal(stopped,true);
+ assert.equal(voiceMediaLimits.maxPCMBytes,128*1024*1024);assert.throws(()=>encodeWAV([pcm()],{rate:0}),/reading speed/);assert.throws(()=>encodeWAV([{audio:new Float32Array(10),sampleRate:0}]),/sample rate/);
 });
 
 test('WAV has valid little-endian PCM headers, exact duration, clipping and deterministic ambience',async()=>{
@@ -93,4 +93,33 @@ test('recorded video keeps real audio tracks, a native-save-safe MIME type, and 
 
 test('sample previews cannot initialize audio, generate narration, or export media',async()=>{
  const previous=globalThis.window;globalThis.window={BookWizPreview:{active:true}};try{const player=new PCMPlayer({AudioContextType:ContextMock});assert.throws(()=>player.unlock(),/sample preview/);assert.throws(()=>encodeWAV([pcm()]),/sample preview/);await assert.rejects(collectProduction({text:'Sample.',generate:async()=>pcm()}),/sample preview/);await assert.rejects(renderCaptionVideo({chunks:[pcm()]}),/sample preview/);}finally{if(previous===undefined)delete globalThis.window;else globalThis.window=previous;}
+});
+
+test('ordered chapter compilation preserves each pace, captions, source credit and original samples',async()=>{
+ const first={...pcm(2,8000,'First chapter words.'),chapterTitle:'Original'};
+ const second=pcm(.1,16000,'Second chapter words.');
+ const combined=combineProductions([{id:'one',title:'Dawn',production:{title:'Dawn',rate:2,chunks:[first],provenance:'local'}},{id:'two',title:'Night',production:{rate:.5,chunks:[second],provenance:'cloud'}}],{title:'The complete story'});
+ assert.equal(combined.title,'The complete story');assert.equal(combined.provenance,'mixed');assert.equal(combined.chunks.length,2);assert.equal(combined.chunks[0].audio,first.audio);assert.equal(first.chapterTitle,'Original');
+ const captions=productionCaptions(combined);assert.deepEqual(captions.cues.map(c=>[c.start,c.end,c.chapterTitle]),[[0,1,'Dawn'],[1,1.2,'Night']]);assert.equal(captions.duration,1.2);
+ const wav=new DataView(await encodeWAV(combined).arrayBuffer());assert.equal(wav.getUint32(40,true),19200);
+ assert.equal(combineProductions([{chunks:[pcm()],provenance:'local'},{chunks:[pcm()],provenance:'local'}]).provenance,'local');
+ assert.throws(()=>combineProductions([]),/Choose at least/);
+ assert.throws(()=>combineProductions([{chunks:Array.from({length:31},()=>pcm(60))}]),/30 minutes/);
+});
+function previewCanvas(){const texts=[],points=[];const drawing={fillRect(){},fillText(text,x,y){texts.push({text,x,y});},measureText:text=>({width:Array.from(text).length*8}),save(){},restore(){},translate(){},scale(){},beginPath(){},moveTo(x,y){points.push([x,y]);},lineTo(){},closePath(){},fill(){},arc(){},strokeRect(){}};const canvas={getContext:()=>drawing};return{canvas,texts,points};}
+test('all twelve designed video themes preview real titles and BookWiz marks without misleading cloud offline credits',()=>{
+ assert.equal(videoThemes.length,12);assert.equal(new Set(videoThemes.map(t=>t.layout)).size,12);assert.ok(videoAnimations.some(a=>a.id==='typewriter'));
+ for(const theme of videoThemes){
+  const {canvas,texts,points}=previewCanvas();const result=drawCaptionPreview(canvas,{title:'A real book title',provenance:'cloud'},{theme:theme.id,aspect:'portrait',text:'A caption that fits the page.'});
+  assert.deepEqual([result.width,result.height],[720,1280]);assert.ok(texts.some(x=>x.text==='A real book title'));assert.ok(texts.some(x=>x.text.includes('BookWizOfficial')));assert.ok(points.length>=3,'The exact bundled folded-book polygons are drawn.');
+  assert.ok(texts.every(x=>!x.text.includes('AI-generated')&&!x.text.includes('Passage captions')&&!x.text.includes('fully offline')));assert.ok(texts.every(x=>x.y>0&&x.y<1280));
+ }
+ const {canvas,texts}=previewCanvas();drawCaptionPreview(canvas,{title:'Private edition',provenance:'local'},{aspect:'square'});assert.deepEqual([canvas.width,canvas.height],[900,900]);assert.ok(texts.some(x=>x.text.includes('fully offline')));
+});
+test('long unbroken captions wrap within the frame and reduced motion keeps typewriter previews complete',()=>{
+ const before=globalThis.matchMedia;globalThis.matchMedia=()=>({matches:true});
+ try{const{canvas,texts}=previewCanvas();const text='界'.repeat(240);drawCaptionPreview(canvas,{chunks:[pcm(1,8000,text)]},{motion:true,animation:'typewriter',time:.1});const captions=texts.filter(x=>x.text.includes('界'));assert.equal(captions.map(x=>x.text).join(''),text);assert.ok(captions.every(x=>x.text.length*8<=960*(1-.13)));}finally{globalThis.matchMedia=before;}
+});
+test('an unlocked video context is closed even when preflight rejects the export',async()=>{
+ const context=new ContextMock();await context.resume();await assert.rejects(renderCaptionVideo({chunks:[]},{audioContext:context}),/Generate a passage/);assert.equal(context.state,'closed');
 });
