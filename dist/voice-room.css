@@ -1,36 +1,152 @@
-/* The in-app voice room shares the chosen palette and keeps its footer visible. */
+/* Listen, create, and keep: one voice room, using the writer's chosen palette. */
 :root[data-pack] dialog.narration-dialog { width: min(720px, calc(100vw - 32px)); }
+:root[data-pack] dialog.narration-dialog.creator-dialog { width: min(1100px, calc(100vw - 40px)); }
 .narration-dialog .dialog-body { overscroll-behavior: contain; }
-.narration-dialog :is(form, .form-grid, .field, .row, details) { min-width: 0; }
-.narration-dialog .voice-room-intro { margin: 0 0 8px; max-width: 54ch; line-height: 1.65; }
-.narration-dialog :is(.voice-model-card, .voice-live-controls, .voice-script-editor, .voice-exports, .voice-install-guide) {
-  border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 0;
-}
-.narration-dialog :is(.voice-model-card, .voice-live-controls) { background: var(--surface); }
+.narration-dialog :is(form, .form-grid, .field, .row, details, section, article) { min-width: 0; }
+:root[data-pack] dialog.narration-dialog .btn { min-width: 0; max-width: 100%; min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+.narration-dialog .voice-tabs { display: flex; gap: 6px; padding: 5px; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.narration-dialog .voice-tabs button { flex: 1; min-height: 44px; padding: 10px 16px; border-radius: 11px; color: var(--muted); font-weight: 500; font-size: 13px; }
+.narration-dialog .voice-tabs :is(.active, [aria-selected="true"], [aria-pressed="true"]) { color: var(--ink); background: var(--white); box-shadow: 0 2px 6px #0000000a; }
+.narration-dialog .voice-welcome { margin: 0 0 24px; }
+.narration-dialog .voice-welcome :is(.eyebrow, small) { display: block; color: var(--muted); font-size: 11px; letter-spacing: .04em; margin-bottom: 8px; }
+.narration-dialog .voice-welcome :is(h2, h3) { font: 400 clamp(24px, 3vw, 32px)/1.3 Lora, Georgia, serif; overflow-wrap: anywhere; margin-bottom: 10px; }
+.narration-dialog .voice-welcome p { max-width: 56ch; color: var(--muted); line-height: 1.7; }
+.narration-dialog :is(.voice-simple-player, .voice-model-card, .voice-live-controls, .voice-script-editor, .voice-exports, .voice-install-guide, .voice-setup) { border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin: 0; }
+.narration-dialog :is(.voice-simple-player, .voice-live-controls) { background: color-mix(in srgb, var(--accent, var(--green)) 7%, var(--white)); }
+.narration-dialog .voice-simple-player { display: grid; gap: 18px; margin-bottom: 20px; }
+.narration-dialog .voice-simple-player > .row { flex-wrap: wrap; gap: 10px; }
+.narration-dialog .voice-simple-player > .row > .btn.primary { flex: 1 1 160px; }
+.narration-dialog .voice-simple-player > .row > .btn:not(.primary) { flex: 0 1 auto; }
+.narration-dialog .voice-model-card { background: var(--surface); }
 .narration-dialog .voice-model-card > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .narration-dialog .voice-model-card p { margin: 12px 0; line-height: 1.65; }
-.narration-dialog .voice-badge { color: var(--muted); font-size: 11px; line-height: 1.5; }
-.narration-dialog summary { cursor: pointer; font-weight: 600; line-height: 1.5; padding-block: 4px; }
-.narration-dialog details[open] > summary { margin-bottom: 14px; }
-.narration-dialog #voice-script { width: 100%; min-height: 160px; resize: vertical; line-height: 1.7; }
+.narration-dialog .voice-model-card > .row { flex-wrap: wrap; }
+.narration-dialog .voice-badge { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.narration-dialog .voice-room-intro { margin: 0 0 8px; max-width: 54ch; line-height: 1.65; }
+.narration-dialog summary { cursor: pointer; font-weight: 500; font-size: 13px; line-height: 1.6; padding-block: 4px; }
+.narration-dialog details[open] > summary { margin-bottom: 16px; }
+.narration-dialog .voice-setup { margin-top: 20px; }
+.narration-dialog .voice-setup .form-grid { margin-block: 16px; }
+.narration-dialog #voice-script { width: 100%; min-height: 150px; resize: vertical; line-height: 1.7; }
 .narration-dialog :is(#narration-status, #voice-model-status) { min-height: 24px; font-size: 13px; overflow-wrap: anywhere; }
-.narration-dialog #narration-status { margin: 0 0 12px; }
+.narration-dialog #narration-status { margin: 0; }
 .narration-dialog .voice-live-controls > .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .narration-dialog .voice-live-controls .btn { width: 100%; }
-.narration-dialog .voice-download-progress { width: 100%; height: 6px; accent-color: var(--green); }
+.narration-dialog :is(.voice-download-progress, .creator-job-list progress) { width: 100%; height: 6px; accent-color: var(--accent, var(--green)); }
 .narration-dialog .voice-motion-choice { display: flex; align-items: flex-start; gap: 10px; margin-block: 18px; line-height: 1.6; font-size: 13px; }
-.narration-dialog .voice-motion-choice input { flex: 0 0 auto; margin: 4px 0 0; accent-color: var(--green); }
+.narration-dialog :is(.voice-motion-choice, .creator-chapters) input[type="checkbox"] { width: 18px; height: 18px; padding: 0; margin: 3px 0 0; flex: 0 0 18px; accent-color: var(--accent, var(--green)); }
+.narration-dialog .voice-room-note { margin: 16px 0 0; font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+/* The edit controls sit beside the actual film preview, without hiding its edges. */
+.narration-dialog .creator-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); align-items: start; gap: 24px; }
+.narration-dialog .creator-preview { min-width: 0; position: sticky; top: 0; padding: 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.narration-dialog .creator-preview canvas { display: block; width: 100%; height: auto; max-height: 55dvh; object-fit: contain; border-radius: 12px; background: #171b26; }
+.narration-dialog .creator-preview :is(.preview-caption, figcaption, .small) { margin: 12px 4px 2px; color: var(--muted); line-height: 1.7; }
+.narration-dialog .creator-preview > .row { flex-wrap: wrap; margin-top: 12px; gap: 8px; }
+.narration-dialog .creator-preview > .row > input[type="range"] { min-width: 100px; flex: 1; }
+.narration-dialog .creator-controls { display: grid; gap: 20px; min-width: 0; }
+.narration-dialog .creator-controls :is(h3, h4) { font: 600 13px/1.5 var(--ui-font, sans-serif); margin: 0 0 10px; }
+.narration-dialog .creator-controls .field { margin-top: 0; }
+.narration-dialog .creator-chapters { display: grid; gap: 4px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; }
+.narration-dialog .creator-chapters label { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 10px; line-height: 1.6; font-size: 12px; cursor: pointer; border-radius: 8px; }
+.narration-dialog .creator-chapters label:has(input:checked) { background: color-mix(in srgb, var(--accent, var(--green)) 8%, var(--white)); }
+.narration-dialog .creator-chapters label > span { min-width: 0; overflow-wrap: anywhere; }
+.narration-dialog .creator-chapters small { display: block; color: var(--muted); font-size: 11px; }
+.narration-dialog .creator-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.narration-dialog .theme-tile { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; min-width: 0; min-height: 82px; padding: 12px 8px 9px; border: 2px solid transparent; border-radius: 11px; background: var(--tile-bg, #171b26); color: var(--tile-ink, #eeece7); font-size: 11px; line-height: 1.4; font-weight: 500; overflow-wrap: anywhere; }
+.narration-dialog .theme-tile::before { content: ''; display: block; width: 22px; height: 17px; margin-bottom: 10px; border: 1px solid currentColor; border-radius: 2px; opacity: .6; background: linear-gradient(90deg, transparent 46%, currentColor 46% 50%, transparent 50%); }
+.narration-dialog .theme-tile:is(.active, [aria-pressed="true"], [aria-selected="true"]) { outline: 2px solid var(--accent, var(--green)); outline-offset: 2px; }
+.narration-dialog .creator-animationchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.narration-dialog .creator-animationchips button { min-height: 40px; min-width: 0; padding: 9px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); color: var(--muted); font-size: 12px; line-height: 1.5; }
+.narration-dialog .creator-animationchips button:is(.active, [aria-pressed="true"], [aria-selected="true"]) { border-color: var(--accent, var(--green)); color: var(--ink); background: color-mix(in srgb, var(--accent, var(--green)) 9%, var(--white)); }
+.narration-dialog .creator-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.narration-dialog .creator-actions > .btn { flex: 1 1 150px; }
+.narration-dialog .creator-job-list { display: grid; gap: 10px; margin-top: 22px; }
+.narration-dialog .creator-job-list > :is(article, div) { min-width: 0; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); padding: 14px 16px; }
+.narration-dialog .creator-job-list :is(strong, p, small) { overflow-wrap: anywhere; }
+.narration-dialog .creator-job-list small { display: block; color: var(--muted); font-size: 11px; line-height: 1.6; margin-top: 4px; }
+.narration-dialog .creator-job-list .row { flex-wrap: wrap; }
+.narration-dialog .creator-job-list progress { display: block; margin-top: 12px; }
+
+/* Kept productions remain approachable: play first, edit or download when ready. */
+.narration-dialog .production-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.narration-dialog .production-card { display: flex; flex-direction: column; min-width: 0; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); }
+.narration-dialog .production-card :is(h3, strong) { overflow-wrap: anywhere; line-height: 1.5; }
+.narration-dialog .production-card p { color: var(--muted); line-height: 1.6; }
+.narration-dialog .production-card :is(video, audio) { display: block; width: 100%; max-width: 100%; min-width: 0; }
+.narration-dialog .production-card video { aspect-ratio: 16 / 9; background: #171b26; object-fit: contain; border-radius: 10px; }
+.narration-dialog .production-card .row { flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.narration-dialog .production-card .row > .btn { flex: 1 1 100px; font-size: 12px; padding: 9px 12px; }
+.narration-dialog .production-empty { padding: 36px 24px; text-align: center; border: 1px dashed var(--line); border-radius: 18px; background: var(--surface); }
+.narration-dialog .production-empty :is(img, .icon) { width: 40px; height: 40px; margin: 0 auto 16px; }
+.narration-dialog .production-empty p { max-width: 42ch; margin: 10px auto 20px; color: var(--muted); }
 .narration-dialog .voice-created { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 20px; }
-.narration-dialog .voice-created audio { display: block; width: 100%; max-width: 100%; }
-.narration-dialog .voice-created .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.narration-dialog .voice-room-note { margin: 0; font-size: 11px; line-height: 1.7; }
-.narration-dialog .btn { overflow-wrap: anywhere; }
-@media (max-width: 600px) {
-  :root[data-pack] dialog.narration-dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 24px); }
-  .narration-dialog .form-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .narration-dialog :is(.voice-model-card, .voice-live-controls, .voice-script-editor, .voice-exports, .voice-install-guide) { padding: 14px; border-radius: 12px; }
-  .narration-dialog .voice-created .row { grid-template-columns: minmax(0, 1fr); }
-}
-:root[data-pack] dialog.narration-dialog .btn { min-width: 0; max-width: 100%; white-space: normal; }
+.narration-dialog .voice-created audio { display: block; width: 100%; max-width: 100%; min-width: 0; }
+.narration-dialog .voice-created .row { display: flex; flex-wrap: wrap; }
 .narration-dialog audio { min-width: 0; }
-.narration-dialog .voice-motion-choice input { width: 18px; height: 18px; padding: 0; }
+
+/* Playback and job status stay available after returning to the manuscript. */
+#voice-dock[hidden] { display: none !important; }
+#voice-dock { position: fixed; left: 50%; bottom: max(20px, var(--safe-bottom, 0px)); transform: translateX(-50%); z-index: 28; display: flex; align-items: center; gap: 12px; width: min(620px, calc(100vw - 32px)); max-width: 100%; padding: 10px 12px 10px 16px; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--white); box-shadow: 0 8px 28px #00000024; }
+#voice-dock .voice-dock-copy { flex: 1; min-width: 0; }
+#voice-dock .voice-dock-copy :is(strong, span, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#voice-dock .voice-dock-copy strong { font-size: 12px; font-weight: 500; line-height: 1.5; }
+#voice-dock .voice-dock-copy :is(small, span) { color: var(--muted); font-size: 11px; line-height: 1.5; }
+#voice-dock > img { width: 28px; height: 28px; flex: 0 0 28px; }
+#voice-dock :is(.btn, .icon-btn, button) { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 40px; min-height: 44px; padding: 8px 10px; gap: 6px; border-radius: 10px; font-size: 12px; line-height: 1.4; }
+#voice-dock .icon { width: 18px; height: 18px; flex: 0 0 18px; }
+#voice-dock progress { flex: 1; width: 100%; min-width: 30px; height: 4px; accent-color: var(--accent, var(--green)); }
+#voice-dock .row { min-width: 0; gap: 4px; }
+@media (hover: hover) {
+  .narration-dialog :is(.theme-tile, .creator-animationchips button, .voice-tabs button):hover { filter: brightness(1.05); }
+}
+@media (max-width: 850px) {
+  .narration-dialog .creator-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .narration-dialog .creator-preview { position: relative; top: auto; }
+  .narration-dialog .creator-preview canvas { max-height: 42dvh; }
+  .narration-dialog .creator-themes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  :root[data-pack] dialog.narration-dialog,
+  :root[data-pack] dialog.narration-dialog.creator-dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 24px); }
+  .narration-dialog .voice-tabs { margin-bottom: 20px; border-radius: 13px; gap: 3px; }
+  .narration-dialog .voice-tabs button { padding: 9px 7px; font-size: 12px; }
+  .narration-dialog :is(.voice-simple-player, .voice-model-card, .voice-live-controls, .voice-script-editor, .voice-exports, .voice-install-guide, .voice-setup) { padding: 16px; border-radius: 14px; }
+  .narration-dialog .voice-welcome { margin-bottom: 18px; }
+  .narration-dialog .voice-welcome :is(h2, h3) { font-size: 25px; }
+  .narration-dialog .form-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .narration-dialog .creator-preview { padding: 8px; border-radius: 14px; }
+  .narration-dialog .creator-preview canvas { max-height: 34dvh; border-radius: 8px; }
+  .narration-dialog .creator-themes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .narration-dialog .theme-tile { min-height: 78px; padding-inline: 8px; }
+  .narration-dialog .creator-actions { flex-direction: column; align-items: stretch; }
+  .narration-dialog .creator-actions > .btn { flex: auto; }
+  .narration-dialog .production-grid { grid-template-columns: minmax(0, 1fr); }
+  .narration-dialog .production-card { padding: 14px; border-radius: 14px; }
+  .narration-dialog .voice-created .row { flex-direction: column; align-items: stretch; }
+  #voice-dock { bottom: calc(96px + var(--safe-bottom, env(safe-area-inset-bottom, 0px))); width: calc(100vw - 24px); padding: 9px 10px 9px 13px; gap: 8px; border-radius: 16px; }
+  #voice-dock .voice-dock-copy strong { font-size: 11px; }
+  #voice-dock :is(.btn, .icon-btn, button) { min-width: 36px; min-height: 42px; padding: 8px; font-size: 11px; }
+  #voice-dock > img { display: none; }
+  #voice-dock .btn > span { display: none; }
+  html[data-keyboard-open] #voice-dock { bottom: 10px; }
+}
+@media (max-width: 360px) {
+  .narration-dialog .creator-themes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #voice-dock { width: calc(100vw - 16px); gap: 5px; }
+  #voice-dock .voice-dock-copy { min-width: 65px; }
+  #voice-dock :is(.btn, .icon-btn, button) { padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .narration-dialog *, #voice-dock * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+.reduce-motion .narration-dialog *, .reduce-motion #voice-dock * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+@media print { #voice-dock { display: none !important; } }
+/* Reserve room for the player instead of covering the writing controls. */
+body.has-voice-dock #main { padding-bottom: var(--voice-dock-space, 85px); }
+#voice-dock { flex-direction: column; align-items: stretch; }
+#voice-dock .voice-dock-row { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; }
+#voice-dock .voice-dock-row + .voice-dock-row { border-top: 1px solid var(--line); padding-top: 8px; }
+.narration-dialog .creator-sequence-row { display: flex; align-items: center; gap: 6px; margin-block: 8px; }
+.narration-dialog .creator-sequence-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@media print { body.has-voice-dock #main { padding-bottom: 0 !important; } }
