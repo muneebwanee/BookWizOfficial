@@ -70,3 +70,9 @@ The four actual workflow files must match the visible copies already uploaded to
 - [Mac workflow](https://github.com/muneebwanee/BookWizOfficial/edit/master/.github/workflows/build-macos.yml): `packaging/github/build-macos.yml`
 
 Keep the original file paths. No files need deleting. The central release workflow updates versions, source ZIPs and the agent bundle after the full upload; do not overwrite its prepared metadata with an older ZIP.
+
+## Creation controls and shelf alignment repair
+
+Upload all files from the creation-controls update ZIP together at their existing paths. This repair changes the player, render progress, saved-media storage, styling, tests and guide. No hidden file replacement, dependency installation or file deletion is required. Existing saved productions are retained by an automatic local database migration.
+
+The central **Refresh source archives** workflow prepares the next version and regenerates source archives after upload. Wait for the new app builds and install the new version on native devices. In the web edition, reopen or reload after the new offline cache installs. Test saved audio with a video running: Pause should become Resume, Cancel should stop only the render, and Keep writing should leave playback available in the player bar.

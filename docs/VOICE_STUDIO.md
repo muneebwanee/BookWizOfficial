@@ -4,7 +4,7 @@ Open a book and choose **Listen**. Start reading from the simple player, or swit
 
 ## Listen while you write
 
-Choose a voice, then play the chapter. Return to writing and use the small player bar to pause, resume, stop or reopen the player. Navigating inside BookWiz does not stop the reading session. The spoken passage is the text selected when playback starts; editing the manuscript does not silently change a passage already playing.
+Choose a voice, then play the chapter. Return to writing and use the small player bar to pause, resume, stop or reopen the player. Navigating inside BookWiz does not stop the reading session. The same Pause, Resume and Stop controls are available inside Listen, Create and Saved. You can listen to saved chapter audio while a video renders; cancelling that render leaves independent playback running. The spoken passage is the text selected when playback starts; editing the manuscript does not silently change a passage already playing.
 
 Choose the engine once; detailed setup stays out of the main listening controls:
 
@@ -30,7 +30,7 @@ Finished audio and videos appear in **Saved**. Play them again, download them, o
 
 To make one film from several chapters, select saved audio productions, arrange their order, choose the visuals and create the combined video. BookWiz renders the ordered narration into one valid video; it does not append independent MP4/WebM files as if that were a finished movie. Chapter identity and timing are retained. The composer is designed for narrated chapter films, rather than a general-purpose editor for arbitrary imported footage.
 
-The library uses IndexedDB on this device when supported, with room for up to 25 productions and 256 MiB of stored media and samples. If the host cannot provide IndexedDB, the interface identifies session-only storage. Browser storage can be evicted or cleared; download important finished work. Productions are not included in ordinary book JSON backups. Deleting a saved production frees its media and narration samples; clearing the local workspace also clears this library.
+The library uses IndexedDB on this device when supported, with room for up to 25 productions and 256 MiB of stored media and samples. If the host cannot provide IndexedDB, the interface identifies session-only storage. Browser storage can be evicted or cleared; download important finished work. Productions are not included in ordinary book JSON backups. Deleting a saved production frees its media and narration samples; clearing the local workspace also clears this library. Playback reads the playable file without loading every chapter’s editing samples. Existing saved productions upgrade automatically when the app first opens the updated library.
 
 ## Export formats and practical limits
 
