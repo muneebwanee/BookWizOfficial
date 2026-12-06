@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bookwiz",
-  "version": "1.0.58",
+  "version": "1.0.59",
   "description": "Plan, draft, revise and prepare original books with editable canon, offline project tools and reader exports.",
   "author": {
     "name": "muneebwanee",
