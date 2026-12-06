@@ -5,49 +5,49 @@
   "archives": {
     "android": {
       "archive": "source-android.zip",
-      "sha256": "2f492f9484968bf3d8d1ede019ddaddfaf1f9856e1a74802f0203d96e18c1257",
+      "sha256": "591bbc0813b88bc72cc285c0c8d2e97f428bcd7cf82005f1c8db33ae0d7c05f6",
       "files": 784,
       "version": "1.0.60"
     },
     "ios": {
       "archive": "source-ios.zip",
-      "sha256": "03850eefa28fbfc68bc567de148a3fe84512cdd0a3a78288853f1211ca39c5df",
+      "sha256": "66fdc3aeb6840648d2af508ee6ca1f9ebaa1c2638b3bb8b28e410eb109de07ba",
       "files": 778,
       "version": "1.0.60"
     },
     "watchos": {
       "archive": "source-watchos.zip",
-      "sha256": "45d7a72b47ac5c54d81c37e212a6f02fbb978b3349d60287708e856fd9bd34bb",
+      "sha256": "1e1f6272bfb3f185130278af0cf28a72dcd4ca052a31786380802b2197244517",
       "files": 778,
       "version": "1.0.60"
     },
     "tvos": {
       "archive": "source-tvos.zip",
-      "sha256": "96eed71bb26da7ebadcf5d22bae56ae16671b43eadfe9b52476e5385e9373aef",
+      "sha256": "2824b93b1cd147fca39aa5f0b763e7f34e0de27d5d9c33fb4dc672da34f91211",
       "files": 778,
       "version": "1.0.60"
     },
     "windows": {
       "archive": "source-windows.zip",
-      "sha256": "ec4d5fea89472f89aed5441b13a6dfeb2857bd4816391576ebe40ee41ceef166",
+      "sha256": "21cac2a363b6d7ba8b3df83efccc441e6ab9ea51c7012705abc9647a1fa01f53",
       "files": 740,
       "version": "1.0.60"
     },
     "macos": {
       "archive": "source-macos.zip",
-      "sha256": "e25c9f6ef41e6b9c9540e69e8c3a2871add757e9e16c1297e0b2bd87eac9d431",
+      "sha256": "788e64fd054c9a561e280ed60935036674325c22ac0c0dddbc46506f5ae798ee",
       "files": 740,
       "version": "1.0.60"
     },
     "linux": {
       "archive": "source-linux.zip",
-      "sha256": "318ef6f7a60803144fdf98c47532d1806b65cf7ca2a5098b377d1edb94f58cd0",
+      "sha256": "4a3b7b7af92c85fe21e0ad8ab8bfcc9c74c760c4d28a6eac05a747b7d62e8fff",
       "files": 740,
       "version": "1.0.60"
     },
     "web": {
       "archive": "source-web.zip",
-      "sha256": "cf9b41de500fb4869c14bf3e96184940ea06b419a49a127320ce0e0273284b0a",
+      "sha256": "01410c17c0b505547a6e8e9cd7cc92ab0b561edd9be755c4d7be80c66de6c33f",
       "files": 733,
       "version": "1.0.60"
     }
