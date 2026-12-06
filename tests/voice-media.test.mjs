@@ -73,7 +73,7 @@ test('recorded video keeps real audio tracks, a native-save-safe MIME type, and 
  class StreamMock{constructor(items){this.items=items;}getTracks(){return this.items;}getVideoTracks(){return this.items.filter(track=>track.kind==='video');}getAudioTracks(){return this.items.filter(track=>track.kind==='audio');}}
  const track=kind=>{const value={kind,stop(){this.stopped=true;}};tracks.push(value);return value;};
  class VideoContext extends ContextMock{
-  createBuffer(channels,length,sampleRate){const values=new Float32Array(length);return{getChannelData:()=>values,channels,length,sampleRate};}
+  createBuffer(channels,length,sampleRate){const values=new Float32Array(length);this.samples=values;return{getChannelData:()=>values,channels,length,sampleRate};}
   createMediaStreamDestination(){return{stream:new StreamMock([track('audio')])};}
   createBufferSource(){const source=super.createBufferSource();source.start=()=>{if(finishSource)queueMicrotask(()=>source.onended?.());};return source;}
  }
@@ -87,8 +87,30 @@ test('recorded video keeps real audio tracks, a native-save-safe MIME type, and 
  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>drawing,captureStream:()=>new StreamMock([track('video')])})},AudioContext:VideoContext,MediaRecorder:RecorderMock,MediaStream:StreamMock,requestAnimationFrame:()=>1,cancelAnimationFrame(){}});
  try{
   const result=await renderCaptionVideo({chunks:[pcm(.01)]});assert.equal(result.mimeType,'video/webm');assert.equal(result.blob.type,'video/webm');assert.equal(result.extension,'webm');assert.ok(result.blob.size);assert.ok(tracks.every(item=>item.stopped));assert.equal(ContextMock.last.state,'closed');
+  const mixed={chunks:[pcm(.1,8000),pcm(.1,16000)],rate:1.25};
+  for(const ambience of ['none','warm','rain']){
+   await renderCaptionVideo(mixed,{ambience});const wav=new DataView(await encodeWAV(mixed,{ambience}).arrayBuffer()),samples=ContextMock.last.samples;
+   assert.equal(samples.length,(wav.byteLength-44)/2);
+   samples.forEach((value,index)=>assert.ok(Math.abs(Math.round(value*(value<0?32768:32767))-wav.getInt16(44+index*2,true))<=1,'Cooperative preparation preserves the exact resampling and sound bed.'));
+  }
   finishSource=false;const controller=new AbortController(),pending=renderCaptionVideo({chunks:[pcm(.01)]},{signal:controller.signal});await tick();controller.abort();await assert.rejects(pending,{name:'AbortError'});assert.ok(tracks.every(item=>item.stopped));assert.equal(ContextMock.last.state,'closed');
  }finally{for(const[name,descriptor]of saved)if(descriptor)Object.defineProperty(globalThis,name,descriptor);else delete globalThis[name];}
+});
+
+test('long video preparation yields to controls and cancellation releases its context before recording starts',async()=>{
+ const names=['document','AudioContext','MediaRecorder','scheduler'],saved=new Map(names.map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)]));let recordingStarted=false,observedPartial=false,controlTicks=0;
+ class PreparingContext extends ContextMock{
+  createBuffer(channels,length,sampleRate){this.samples=new Float32Array(length);return{getChannelData:()=>this.samples,channels,length,sampleRate};}
+  createMediaStreamDestination(){recordingStarted=true;throw Error('Cancelled preparation must not begin recording.');}
+ }
+ Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>({}),captureStream(){throw Error('No stream before preparation finishes.');}})},AudioContext:PreparingContext,MediaRecorder:{isTypeSupported:()=>true}});
+ Object.defineProperty(globalThis,'scheduler',{value:undefined,configurable:true,writable:true});
+ const controller=new AbortController();let controls;
+ try{
+  controls=setInterval(()=>{controlTicks++;const samples=ContextMock.last?.samples;if(samples?.[0]&&samples.at(-1)===0){observedPartial=true;controller.abort();}},0);
+  await assert.rejects(renderCaptionVideo({chunks:[pcm(30)]},{ambience:'warm',signal:controller.signal}),{name:'AbortError'});
+  assert.ok(controlTicks>1,'The event loop runs before and between mixing blocks.');assert.equal(observedPartial,true);assert.equal(recordingStarted,false);assert.equal(ContextMock.last.state,'closed');
+ }finally{clearInterval(controls);for(const[name,descriptor]of saved)if(descriptor)Object.defineProperty(globalThis,name,descriptor);else delete globalThis[name];}
 });
 
 test('sample previews cannot initialize audio, generate narration, or export media',async()=>{
