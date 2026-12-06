@@ -1,5 +1,5 @@
 // Generated media stays separate from manuscripts, settings and disposable caches.
-const DEFAULT_BYTES=256*1024*1024,DEFAULT_RECORDS=25,DB_NAME='bookwiz-productions',DB_VERSION=1;
+const DEFAULT_BYTES=256*1024*1024,DEFAULT_RECORDS=25,DB_NAME='bookwiz-productions',DB_VERSION=2;
 const KINDS=new Set(['audio','video']),ORIGINS=new Set(['local','cloud','device','mixed']);
 const TYPES=new Set(['audio/wav','audio/x-wav','audio/mpeg','audio/mp4','audio/ogg','audio/webm','video/mp4','video/webm']);
 const encoder=new TextEncoder();
@@ -52,7 +52,8 @@ function sanitize(record){
  for(const chunk of production?.chunks??[])sizeBytes+=chunk.audio.byteLength+encoder.encode(chunk.text+chunk.chapterTitle).byteLength+128;
  value.sizeBytes=sizeBytes;return value;
 }
-function metadata(value){const {id,kind,bookId,chapterId,title,created,duration,provenance,mimeType,sizeBytes}=value;return {id,kind,bookId,chapterId,title,created,duration,provenance,mimeType,sizeBytes,hasChapterAudio:!!value.production,...(value.audioIds?{audioIds:[...value.audioIds]}:{})};}
+function metadata(value){const {id,kind,bookId,chapterId,title,created,duration,provenance,mimeType,sizeBytes}=value;return {id,kind,bookId,chapterId,title,created,duration,provenance,mimeType,sizeBytes,hasChapterAudio:!!(value.production||value.hasChapterAudio),...(value.audioIds?{audioIds:[...value.audioIds]}:{})};}
+function mediaOnly(value){if(!value)return null;const {production,...media}=value;return {...media,hasChapterAudio:!!(production||value.hasChapterAudio),...(value.audioIds?{audioIds:[...value.audioIds]}:{})};}
 function fits(rows,value,limitBytes,limitRecords){const other=rows.filter(row=>row.id!==value.id);if(other.length>=limitRecords)throw Error(`Your production library holds ${limitRecords} items. Download and remove an older item before saving another.`);if(other.reduce((total,row)=>total+row.sizeBytes,0)+value.sizeBytes>limitBytes)throw Error('Your production library is full. Download and remove an older item, then save this production again.');}
 
 export function createProductionLibrary(options={}){
@@ -65,7 +66,11 @@ export function createProductionLibrary(options={}){
   const factory=backend();if(typeof factory?.open!=='function')return Promise.resolve(null);
   databasePromise=new Promise((resolve,reject)=>{
    let request,rejected=false;try{request=factory.open(DB_NAME,DB_VERSION);}catch(error){reject(error);return;}
-   request.onupgradeneeded=()=>{const db=request.result;for(const name of ['media','metadata'])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});};
+   request.onupgradeneeded=event=>{
+    const db=request.result;for(const name of ['media','metadata','chapter-audio'])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});
+    // Move existing chapter PCM atomically so playing a file never clones its editing audio.
+    if(event.oldVersion<2){const tx=request.transaction,cursor=tx.objectStore('media').openCursor();cursor.onsuccess=()=>{const row=cursor.result;if(!row)return;const value=row.value;if(value.production)tx.objectStore('chapter-audio').put({id:value.id,production:value.production});row.update(mediaOnly(value));tx.objectStore('metadata').put(metadata(value));row.continue();};}
+   };
    request.onsuccess=()=>{const db=request.result;if(rejected){db.close();return;}db.onversionchange=()=>{db.close();databasePromise=undefined;};resolve(db);};
    request.onerror=()=>reject(request.error);request.onblocked=()=>{rejected=true;reject(Error('Close another BookWiz window to update saved productions.'));};
   }).catch(error=>{databasePromise=undefined;available=false;lastError=storageError(error).message;throw storageError(error);});
@@ -84,9 +89,9 @@ export function createProductionLibrary(options={}){
   status,
   async save(record){
    allowed();const value=sanitize(record),meta=metadata(value);
-   return transaction(['media','metadata'],'readwrite',(tx,done,fail)=>{
+   return transaction(['media','metadata','chapter-audio'],'readwrite',(tx,done,fail)=>{
     if(!tx){fits([...memory.values()].map(metadata),value,limitBytes,limitRecords);memory.set(value.id,value);return {...meta};}
-    const request=tx.objectStore('metadata').getAll();request.onsuccess=()=>{try{fits(request.result,value,limitBytes,limitRecords);tx.objectStore('media').put(value);tx.objectStore('metadata').put(meta);done(meta);}catch(error){fail(error);}};
+    const request=tx.objectStore('metadata').getAll();request.onsuccess=()=>{try{fits(request.result,value,limitBytes,limitRecords);tx.objectStore('media').put(mediaOnly(value));tx.objectStore('metadata').put(meta);if(value.production)tx.objectStore('chapter-audio').put({id:value.id,production:value.production});else tx.objectStore('chapter-audio').delete(value.id);done(meta);}catch(error){fail(error);}};
    });
   },
   async list({bookId}={}){
@@ -96,9 +101,17 @@ export function createProductionLibrary(options={}){
     const request=tx.objectStore('metadata').getAll();request.onsuccess=()=>done(finish(request.result));
    });
   },
-  async get(id){allowed();id=identifier(id);return transaction(['media'],'readonly',(tx,done)=>{if(!tx){const value=memory.get(id);return value?{...value,production:copyProduction(value.production),...(value.audioIds?{audioIds:[...value.audioIds]}:{})}:null;}const request=tx.objectStore('media').get(id);request.onsuccess=()=>done(request.result??null);});},
-  async remove(id){allowed();id=identifier(id);return transaction(['media','metadata'],'readwrite',(tx,done)=>{if(!tx)return memory.delete(id);tx.objectStore('media').delete(id);tx.objectStore('metadata').delete(id);done(true);});},
-  async clear(){allowed();return transaction(['media','metadata'],'readwrite',(tx,done)=>{if(!tx){memory.clear();return;}tx.objectStore('media').clear();tx.objectStore('metadata').clear();done();});},
+  async getMedia(id){allowed();id=identifier(id);return transaction(['media'],'readonly',(tx,done)=>{if(!tx)return mediaOnly(memory.get(id));const request=tx.objectStore('media').get(id);request.onsuccess=()=>done(request.result??null);});},
+  async get(id){
+   allowed();id=identifier(id);return transaction(['media','chapter-audio'],'readonly',(tx,done)=>{
+    if(!tx){const value=memory.get(id);return value?{...value,production:copyProduction(value.production),...(value.audioIds?{audioIds:[...value.audioIds]}:{})}:null;}
+    let media,production;const request=tx.objectStore('media').get(id),audio=tx.objectStore('chapter-audio').get(id);
+    const finish=()=>done(media?{...media,...(production?{production}:{})}:null);
+    request.onsuccess=()=>{media=request.result;finish();};audio.onsuccess=()=>{production=audio.result?.production;finish();};
+   });
+  },
+  async remove(id){allowed();id=identifier(id);return transaction(['media','metadata','chapter-audio'],'readwrite',(tx,done)=>{if(!tx)return memory.delete(id);tx.objectStore('media').delete(id);tx.objectStore('metadata').delete(id);tx.objectStore('chapter-audio').delete(id);done(true);});},
+  async clear(){allowed();return transaction(['media','metadata','chapter-audio'],'readwrite',(tx,done)=>{if(!tx){memory.clear();return;}tx.objectStore('media').clear();tx.objectStore('metadata').clear();tx.objectStore('chapter-audio').clear();done();});},
  };
 }
 export const productionLibrary=createProductionLibrary();

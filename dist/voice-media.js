@@ -89,14 +89,24 @@ export function productionCaptions(input,options={}){
  const srt=cues.map((cue,index)=>`${index+1}\n${stamp(cue.start)} --> ${stamp(cue.end)}\n${cue.text}`).join('\n\n')+'\n',vtt='WEBVTT\n\n'+cues.map(cue=>`${stamp(cue.start,'.')} --> ${stamp(cue.end,'.')}\n${cue.text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}`).join('\n\n')+'\n';return {cues,srt,vtt,duration:elapsed};
 }
 function audioPlan(input,options={}){const production=productionOf(input,options),sampleRate=production.sampleRate,frames=Math.round(production.duration*sampleRate);if(frames*4>voiceMediaLimits.maxPCMBytes||frames*2+44>voiceMediaLimits.maxExportBytes)throw Error('This audio export is too large. Produce a shorter section.');return {...production,frames,duration:frames/sampleRate};}
-function mixedSamples(plan,ambience,write){
+// Keep each mixing block bounded so video preparation can return control to the
+// studio between blocks, including on browsers without scheduler.yield().
+function* mixedSampleBlocks(plan,ambience,write){
  if(!['none','warm','rain'].includes(ambience))throw Error('Choose voice only, warm tones, or rain.');let output=0,elapsed=0,seed=91,rain=0;
  for(const chunk of plan.chunks){const end=Math.round((elapsed+chunk.audio.length/chunk.sampleRate/plan.rate/chunk.rate)*plan.sampleRate),count=end-output;
-  for(let index=0;index<count;index++,output++){
+  for(let index=0;index<count;){const blockEnd=Math.min(count,index+65536);
+   for(;index<blockEnd;index++,output++){
    const position=Math.min(chunk.audio.length-1,index*chunk.audio.length/count),left=Math.floor(position),fraction=position-left,a=Number.isFinite(chunk.audio[left])?chunk.audio[left]:0,b=Number.isFinite(chunk.audio[Math.min(left+1,chunk.audio.length-1)])?chunk.audio[Math.min(left+1,chunk.audio.length-1)]:0;
    let sample=a+(b-a)*fraction;if(ambience!=='none'){const t=output/plan.sampleRate,fade=Math.min(1,t/.5,Math.max(0,(plan.duration-t)/.5));let bed;if(ambience==='warm')bed=(Math.sin(2*Math.PI*130.81*t)+.5*Math.sin(2*Math.PI*196*t)+.3*Math.sin(2*Math.PI*261.63*t))*.006;else{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;rain=.86*rain+.14*((seed>>>0)/4294967296*2-1);bed=rain*.025;}sample=sample*.98+bed*fade;}write(output,Math.max(-1,Math.min(1,sample)));
+   }yield output;
   }elapsed+=chunk.audio.length/chunk.sampleRate/plan.rate/chunk.rate;
  }
+}
+function mixedSamples(plan,ambience,write){for(const output of mixedSampleBlocks(plan,ambience,write)){} }
+async function mixVideoSamples(plan,ambience,samples,signal){
+ const yieldToControls=()=>typeof globalThis.scheduler?.yield==='function'?globalThis.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0));
+ checkAbort(signal);await yieldToControls();checkAbort(signal);
+ for(const output of mixedSampleBlocks(plan,ambience,(index,sample)=>samples[index]=sample)){await yieldToControls();checkAbort(signal);}
 }
 export function encodeWAV(input,options={}){
  guardPreview();const plan=audioPlan(input,options),buffer=new ArrayBuffer(44+plan.frames*2),view=new DataView(buffer);for(const [offset,text]of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i));
@@ -218,7 +228,7 @@ async function recordCaptionVideo(input,{theme='midnight',ambience='none',motion
  signal?.addEventListener('abort',cancel,{once:true});
  try{
   const enabled=Promise.race([ready,new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(Error('Tap Make video again to enable audio playback.')),10000);})]);await abortable(enabled,signal);clearTimeout(timer);checkAbort(signal);if(context.state!=='running')throw Error('Tap Make video again to enable audio playback.');
-  const buffer=context.createBuffer(1,plan.frames,plan.sampleRate),samples=buffer.getChannelData(0);mixedSamples(plan,ambience,(index,sample)=>samples[index]=sample);
+  const buffer=context.createBuffer(1,plan.frames,plan.sampleRate),samples=buffer.getChannelData(0);onProgress({phase:'preparing',elapsed:0,duration:plan.duration,progress:0});await mixVideoSamples(plan,ambience,samples,signal);
   const destination=context.createMediaStreamDestination();drawCaption(drawing,canvas,plan,captions.cues,0,{...visual,motion:false});const video=canvas.captureStream(24);stream=new MediaStream([...video.getVideoTracks(),...destination.stream.getAudioTracks()]);
   recorder=new MediaRecorder(stream,{mimeType:format.mimeType,videoBitsPerSecond:Math.max(160000,Math.min(1400000,Math.floor(voiceMediaLimits.maxExportBytes*8*.85/Math.max(1,plan.duration))-64000)),audioBitsPerSecond:64000});source=context.createBufferSource();source.buffer=buffer;source.connect(destination);const start=context.currentTime+.08;
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false;
