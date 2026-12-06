@@ -12,6 +12,13 @@ What is new in the writing room.
 
 ---
 
+## Unreleased · Responsive creation controls
+
+- Keep playback, navigation and Cancel buttons usable while video progress updates, including a press held across several render frames.
+- Synchronize Pause, Resume and Stop in Listen, Create, Saved and the writing player; retain the native audio control when playback starts.
+- Load playable files separately from chapter samples, preserving existing saved productions through a local database upgrade.
+- Prepare video audio in short cancellable blocks and align shelf cards, playback controls and job progress across phone, tablet and desktop layouts.
+
 ## Unreleased · A voice for your writing room
 
 - Separate simple Listen controls from the visual creation workspace and saved production library.
